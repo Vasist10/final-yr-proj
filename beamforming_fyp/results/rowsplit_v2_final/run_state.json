@@ -1,0 +1,1605 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-01T17:45:31.286660+00:00",
+  "updated_at": "2026-10-01T19:31:52.019943+00:00",
+  "experiments": {
+    "dataset/prepare": {
+      "config": "D:\\vid-to-audio\\beamforming_fyp\\configs\\config.yaml",
+      "device": "cuda",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:45.622493+00:00",
+      "started_at": "2026-10-01T19:31:45.605499+00:00",
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "split": {
+        "split_unit": "receiver_row",
+        "rows": {
+          "train": 77,
+          "val": 25,
+          "test": 27
+        },
+        "row_group_ids": {
+          "train": [
+            33,
+            2,
+            38,
+            104,
+            65,
+            123,
+            4,
+            3,
+            87,
+            128,
+            0,
+            82,
+            86,
+            24,
+            88,
+            79,
+            76,
+            25,
+            20,
+            121,
+            100,
+            96,
+            105,
+            51,
+            125,
+            89,
+            45,
+            18,
+            115,
+            28,
+            108,
+            37,
+            70,
+            8,
+            78,
+            27,
+            91,
+            126,
+            21,
+            117,
+            59,
+            90,
+            46,
+            63,
+            103,
+            7,
+            84,
+            5,
+            26,
+            50,
+            106,
+            81,
+            114,
+            101,
+            56,
+            71,
+            10,
+            92,
+            68,
+            29,
+            72,
+            55,
+            52,
+            73,
+            42,
+            17,
+            39,
+            111,
+            122,
+            83,
+            40,
+            69,
+            93,
+            1,
+            75,
+            80,
+            94
+          ],
+          "validation": [
+            119,
+            124,
+            43,
+            99,
+            32,
+            61,
+            57,
+            85,
+            23,
+            127,
+            95,
+            15,
+            48,
+            60,
+            9,
+            62,
+            31,
+            98,
+            16,
+            44,
+            120,
+            67,
+            34,
+            30,
+            58
+          ],
+          "test": [
+            74,
+            116,
+            77,
+            54,
+            49,
+            6,
+            102,
+            118,
+            11,
+            112,
+            41,
+            110,
+            22,
+            19,
+            35,
+            64,
+            47,
+            113,
+            109,
+            12,
+            53,
+            107,
+            14,
+            13,
+            66,
+            36,
+            97
+          ]
+        },
+        "seed": 42,
+        "train_ratio": 0.6,
+        "validation_ratio": 0.2,
+        "scenario": "O1_28",
+        "tx_set_idx": 3,
+        "num_antennas": 32,
+        "num_beams": 32,
+        "codebook": "unit_norm_ula_dft_columns",
+        "beam_gain": "abs(conj(channel_row) @ codebook_column)^2",
+        "snr_db": 10.0,
+        "num_paths": 10,
+        "max_users": 50000,
+        "row_stride": 1,
+        "input_steps": 10,
+        "prediction_steps": 5,
+        "window_counts": {
+          "train": 24729,
+          "validation": 8355,
+          "test": 12699
+        },
+        "python_version": "3.11.9",
+        "numpy_version": "2.2.6",
+        "channels_shape": [
+          47589,
+          32
+        ],
+        "codebook_shape": [
+          32,
+          32
+        ],
+        "torch_version": "2.11.0+cu128",
+        "deepmimo_version": "4.0.3",
+        "PyYAML_version": "6.0.3",
+        "canonical_test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08"
+      },
+      "test_windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "normalization": "train partition statistics only",
+      "feature_mean": [
+        270.06451416015625,
+        601.8939208984375,
+        0.16199955344200134,
+        0.0
+      ],
+      "feature_std": [
+        83.98954772949219,
+        117.08565521240234,
+        0.04849427193403244,
+        1.0
+      ],
+      "windows_built_after_group_split": true,
+      "future_targets_excluded_from_inputs": true,
+      "finished_at": "2026-10-01T19:31:45.622493+00:00"
+    },
+    "sanity/pretraining": {
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:45.652597+00:00",
+      "started_at": "2026-10-01T19:31:45.625792+00:00",
+      "checks": [
+        "disjoint receiver-row IDs",
+        "train-only normalization",
+        "finite tensors",
+        "target dimensions and index ranges",
+        "exhaustive beam labels",
+        "canonical prediction count"
+      ],
+      "finished_at": "2026-10-01T19:31:45.652597+00:00"
+    },
+    "baselines/exhaustive": {
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:45.776384+00:00",
+      "started_at": "2026-10-01T19:31:45.655015+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\baselines\\baseline_results.csv",
+      "note": "Exhaustive scan enumerates all 32 beams for each canonical test target.",
+      "finished_at": "2026-10-01T19:31:45.776384+00:00"
+    },
+    "history_ablation/15": {
+      "reason": "Canonical cache contains 10 historical samples. Building 15-step histories while preserving identical target indices requires a longer-history canonical cache.",
+      "status": "skipped",
+      "updated_at": "2026-10-01T19:31:45.779461+00:00",
+      "finished_at": "2026-10-01T19:31:45.780461+00:00"
+    },
+    "history_ablation/20": {
+      "reason": "Canonical cache contains 10 historical samples. Building 20-step histories while preserving identical target indices requires a longer-history canonical cache.",
+      "status": "skipped",
+      "updated_at": "2026-10-01T19:31:45.783011+00:00",
+      "finished_at": "2026-10-01T19:31:45.783011+00:00"
+    },
+    "spatial_holdout": {
+      "reason": "Canonical cache does not retain source row centroids or spatial region IDs; spatial holdout requires a separate validated extraction and split.",
+      "status": "skipped",
+      "updated_at": "2026-10-01T19:31:45.785011+00:00",
+      "finished_at": "2026-10-01T19:31:45.785011+00:00"
+    },
+    "baselines/last_beam": {
+      "reason": "Historical beam labels are absent from canonical model inputs/cache, so the last-beam baseline cannot be computed rigorously from current artifacts.",
+      "status": "skipped",
+      "updated_at": "2026-10-01T19:31:45.788028+00:00",
+      "finished_at": "2026-10-01T19:31:45.788028+00:00"
+    },
+    "baselines/constant_velocity": {
+      "reason": "The position-to-DFT beam mapping has not been validated for this channel/codebook convention; the earlier geometric baseline produced 0% Top-1 and is excluded pending calibration.",
+      "status": "skipped",
+      "updated_at": "2026-10-01T19:31:45.791065+00:00",
+      "finished_at": "2026-10-01T19:31:45.791065+00:00"
+    },
+    "train/main/transformer/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_42\\checkpoint.pt",
+      "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.016429+00:00",
+      "started_at": "2026-10-01T17:51:01.215589+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.016429+00:00"
+    },
+    "evaluate/main/transformer/seed_42": {
+      "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.019454+00:00",
+      "started_at": "2026-10-01T19:22:45.336541+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.019454+00:00"
+    },
+    "topk/transformer/seed_42": {
+      "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.070889+00:00",
+      "started_at": "2026-10-01T19:22:52.308540+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\transformer\\seed_42\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.070889+00:00"
+    },
+    "confidence/transformer/seed_42": {
+      "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.073934+00:00",
+      "started_at": "2026-10-01T17:56:13.025097+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\transformer\\seed_42.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.073934+00:00"
+    },
+    "latency/transformer/seed_42": {
+      "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.077595+00:00",
+      "started_at": "2026-10-01T17:56:14.580581+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\transformer\\seed_42.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.077595+00:00"
+    },
+    "train/main/transformer/seed_123": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_123\\checkpoint.pt",
+      "fingerprint": "9ab431847461f327fa8e30fa25c6684868718eb0d2704f4aa65c91a82b66199b",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.170308+00:00",
+      "started_at": "2026-10-01T17:56:16.006958+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.170308+00:00"
+    },
+    "evaluate/main/transformer/seed_123": {
+      "fingerprint": "9ab431847461f327fa8e30fa25c6684868718eb0d2704f4aa65c91a82b66199b",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.174834+00:00",
+      "started_at": "2026-10-01T19:22:53.025927+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.174834+00:00"
+    },
+    "topk/transformer/seed_123": {
+      "fingerprint": "9ab431847461f327fa8e30fa25c6684868718eb0d2704f4aa65c91a82b66199b",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.232709+00:00",
+      "started_at": "2026-10-01T19:23:00.460844+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\transformer\\seed_123\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.232709+00:00"
+    },
+    "confidence/transformer/seed_123": {
+      "fingerprint": "9ab431847461f327fa8e30fa25c6684868718eb0d2704f4aa65c91a82b66199b",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.235711+00:00",
+      "started_at": "2026-10-01T18:01:25.966782+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\transformer\\seed_123.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.235711+00:00"
+    },
+    "latency/transformer/seed_123": {
+      "fingerprint": "9ab431847461f327fa8e30fa25c6684868718eb0d2704f4aa65c91a82b66199b",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.238569+00:00",
+      "started_at": "2026-10-01T18:01:27.546495+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\transformer\\seed_123.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.239569+00:00"
+    },
+    "train/main/transformer/seed_456": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_456\\checkpoint.pt",
+      "fingerprint": "8cb7ac739101dcb831452f79d6711223f431f3c889675de2f9096927f9ea7e8a",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.339325+00:00",
+      "started_at": "2026-10-01T18:01:28.816476+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.339325+00:00"
+    },
+    "evaluate/main/transformer/seed_456": {
+      "fingerprint": "8cb7ac739101dcb831452f79d6711223f431f3c889675de2f9096927f9ea7e8a",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.342745+00:00",
+      "started_at": "2026-10-01T19:23:01.224508+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.342745+00:00"
+    },
+    "topk/transformer/seed_456": {
+      "fingerprint": "8cb7ac739101dcb831452f79d6711223f431f3c889675de2f9096927f9ea7e8a",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.400009+00:00",
+      "started_at": "2026-10-01T19:23:08.753785+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\transformer\\seed_456\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.400009+00:00"
+    },
+    "confidence/transformer/seed_456": {
+      "fingerprint": "8cb7ac739101dcb831452f79d6711223f431f3c889675de2f9096927f9ea7e8a",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.402010+00:00",
+      "started_at": "2026-10-01T18:06:43.406125+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\transformer\\seed_456.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.403009+00:00"
+    },
+    "latency/transformer/seed_456": {
+      "fingerprint": "8cb7ac739101dcb831452f79d6711223f431f3c889675de2f9096927f9ea7e8a",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.406011+00:00",
+      "started_at": "2026-10-01T18:06:44.983341+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\transformer\\seed_456.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.406011+00:00"
+    },
+    "train/main/transformer/seed_789": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_789\\checkpoint.pt",
+      "fingerprint": "57d01ad6582c5e42d1eade626f1d73b8e26eb0876af717640510ee8627620bcf",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.535791+00:00",
+      "started_at": "2026-10-01T18:06:46.307437+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.535791+00:00"
+    },
+    "evaluate/main/transformer/seed_789": {
+      "fingerprint": "57d01ad6582c5e42d1eade626f1d73b8e26eb0876af717640510ee8627620bcf",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.544320+00:00",
+      "started_at": "2026-10-01T19:23:09.614500+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.544320+00:00"
+    },
+    "topk/transformer/seed_789": {
+      "fingerprint": "57d01ad6582c5e42d1eade626f1d73b8e26eb0876af717640510ee8627620bcf",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.663444+00:00",
+      "started_at": "2026-10-01T19:23:17.185922+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\transformer\\seed_789\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.663444+00:00"
+    },
+    "confidence/transformer/seed_789": {
+      "fingerprint": "57d01ad6582c5e42d1eade626f1d73b8e26eb0876af717640510ee8627620bcf",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.670220+00:00",
+      "started_at": "2026-10-01T18:11:58.068646+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\transformer\\seed_789.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.670220+00:00"
+    },
+    "latency/transformer/seed_789": {
+      "fingerprint": "57d01ad6582c5e42d1eade626f1d73b8e26eb0876af717640510ee8627620bcf",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.673800+00:00",
+      "started_at": "2026-10-01T18:11:59.689580+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\transformer\\seed_789.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.673800+00:00"
+    },
+    "train/main/transformer/seed_2026": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_2026\\checkpoint.pt",
+      "fingerprint": "d58a96495aa2b08ab68cc59fae05b2de2364c89cf9090a1d1fc70af8f8c5bdbc",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.901158+00:00",
+      "started_at": "2026-10-01T18:19:35.238559+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.901158+00:00"
+    },
+    "evaluate/main/transformer/seed_2026": {
+      "fingerprint": "d58a96495aa2b08ab68cc59fae05b2de2364c89cf9090a1d1fc70af8f8c5bdbc",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:46.908872+00:00",
+      "started_at": "2026-10-01T19:23:18.058024+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\transformer\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:46.908872+00:00"
+    },
+    "topk/transformer/seed_2026": {
+      "fingerprint": "d58a96495aa2b08ab68cc59fae05b2de2364c89cf9090a1d1fc70af8f8c5bdbc",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.029862+00:00",
+      "started_at": "2026-10-01T19:23:25.301070+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\transformer\\seed_2026\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.029862+00:00"
+    },
+    "confidence/transformer/seed_2026": {
+      "fingerprint": "d58a96495aa2b08ab68cc59fae05b2de2364c89cf9090a1d1fc70af8f8c5bdbc",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.037392+00:00",
+      "started_at": "2026-10-01T18:20:05.657462+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\transformer\\seed_2026.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.037392+00:00"
+    },
+    "latency/transformer/seed_2026": {
+      "fingerprint": "d58a96495aa2b08ab68cc59fae05b2de2364c89cf9090a1d1fc70af8f8c5bdbc",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.046164+00:00",
+      "started_at": "2026-10-01T18:20:07.190319+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\transformer\\seed_2026.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.046164+00:00"
+    },
+    "train/main/lstm/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_42\\checkpoint.pt",
+      "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.134132+00:00",
+      "started_at": "2026-10-01T18:20:08.589672+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.134132+00:00"
+    },
+    "evaluate/main/lstm/seed_42": {
+      "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.140605+00:00",
+      "started_at": "2026-10-01T19:23:25.907661+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.140605+00:00"
+    },
+    "topk/lstm/seed_42": {
+      "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.257751+00:00",
+      "started_at": "2026-10-01T19:23:32.309935+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\lstm\\seed_42\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.257751+00:00"
+    },
+    "confidence/lstm/seed_42": {
+      "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.263434+00:00",
+      "started_at": "2026-10-01T18:23:51.664080+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\lstm\\seed_42.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.263434+00:00"
+    },
+    "latency/lstm/seed_42": {
+      "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.267501+00:00",
+      "started_at": "2026-10-01T18:23:53.272856+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\lstm\\seed_42.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.267501+00:00"
+    },
+    "train/main/lstm/seed_123": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_123\\checkpoint.pt",
+      "fingerprint": "b6c6f94f53c6735d6fb4185c9a2e6e520b79285e8d132a9a24431f66acb05e4e",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.338740+00:00",
+      "started_at": "2026-10-01T18:23:54.324175+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.338740+00:00"
+    },
+    "evaluate/main/lstm/seed_123": {
+      "fingerprint": "b6c6f94f53c6735d6fb4185c9a2e6e520b79285e8d132a9a24431f66acb05e4e",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.344763+00:00",
+      "started_at": "2026-10-01T19:23:32.915137+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.344763+00:00"
+    },
+    "topk/lstm/seed_123": {
+      "fingerprint": "b6c6f94f53c6735d6fb4185c9a2e6e520b79285e8d132a9a24431f66acb05e4e",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.466564+00:00",
+      "started_at": "2026-10-01T19:23:39.408427+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\lstm\\seed_123\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.466564+00:00"
+    },
+    "confidence/lstm/seed_123": {
+      "fingerprint": "b6c6f94f53c6735d6fb4185c9a2e6e520b79285e8d132a9a24431f66acb05e4e",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.472716+00:00",
+      "started_at": "2026-10-01T18:27:25.619630+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\lstm\\seed_123.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.472716+00:00"
+    },
+    "latency/lstm/seed_123": {
+      "fingerprint": "b6c6f94f53c6735d6fb4185c9a2e6e520b79285e8d132a9a24431f66acb05e4e",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.478433+00:00",
+      "started_at": "2026-10-01T18:27:27.278151+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\lstm\\seed_123.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.478433+00:00"
+    },
+    "train/main/lstm/seed_456": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_456\\checkpoint.pt",
+      "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.558425+00:00",
+      "started_at": "2026-10-01T18:27:28.302864+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.558425+00:00"
+    },
+    "evaluate/main/lstm/seed_456": {
+      "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.565439+00:00",
+      "started_at": "2026-10-01T19:23:40.007275+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.565439+00:00"
+    },
+    "topk/lstm/seed_456": {
+      "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.680989+00:00",
+      "started_at": "2026-10-01T19:23:46.096466+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\lstm\\seed_456\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.680989+00:00"
+    },
+    "confidence/lstm/seed_456": {
+      "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.686526+00:00",
+      "started_at": "2026-10-01T18:30:55.731387+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\lstm\\seed_456.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.686526+00:00"
+    },
+    "latency/lstm/seed_456": {
+      "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.691694+00:00",
+      "started_at": "2026-10-01T18:30:57.332351+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\lstm\\seed_456.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.691694+00:00"
+    },
+    "train/main/lstm/seed_789": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_789\\checkpoint.pt",
+      "fingerprint": "7bbfb18cdf500de6a995da5880efe4b2229b84564bc008c25920452d61f6fea9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.765291+00:00",
+      "started_at": "2026-10-01T18:30:58.387506+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.765291+00:00"
+    },
+    "evaluate/main/lstm/seed_789": {
+      "fingerprint": "7bbfb18cdf500de6a995da5880efe4b2229b84564bc008c25920452d61f6fea9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.771307+00:00",
+      "started_at": "2026-10-01T19:23:46.695753+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.771307+00:00"
+    },
+    "topk/lstm/seed_789": {
+      "fingerprint": "7bbfb18cdf500de6a995da5880efe4b2229b84564bc008c25920452d61f6fea9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.893242+00:00",
+      "started_at": "2026-10-01T19:23:53.063806+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\lstm\\seed_789\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.893242+00:00"
+    },
+    "confidence/lstm/seed_789": {
+      "fingerprint": "7bbfb18cdf500de6a995da5880efe4b2229b84564bc008c25920452d61f6fea9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.898146+00:00",
+      "started_at": "2026-10-01T18:34:30.381465+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\lstm\\seed_789.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.899249+00:00"
+    },
+    "latency/lstm/seed_789": {
+      "fingerprint": "7bbfb18cdf500de6a995da5880efe4b2229b84564bc008c25920452d61f6fea9",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.904263+00:00",
+      "started_at": "2026-10-01T18:34:31.915068+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\lstm\\seed_789.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.904263+00:00"
+    },
+    "train/main/lstm/seed_2026": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_2026\\checkpoint.pt",
+      "fingerprint": "0c67a808eb41c1ce6430d19623ed54a77d610110f3b56caa26cda9adcec27789",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.977265+00:00",
+      "started_at": "2026-10-01T18:34:32.966809+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.978314+00:00"
+    },
+    "evaluate/main/lstm/seed_2026": {
+      "fingerprint": "0c67a808eb41c1ce6430d19623ed54a77d610110f3b56caa26cda9adcec27789",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:47.982317+00:00",
+      "started_at": "2026-10-01T19:23:53.647421+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\lstm\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:47.982317+00:00"
+    },
+    "topk/lstm/seed_2026": {
+      "fingerprint": "0c67a808eb41c1ce6430d19623ed54a77d610110f3b56caa26cda9adcec27789",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.105976+00:00",
+      "started_at": "2026-10-01T19:24:00.050870+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\lstm\\seed_2026\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.105976+00:00"
+    },
+    "confidence/lstm/seed_2026": {
+      "fingerprint": "0c67a808eb41c1ce6430d19623ed54a77d610110f3b56caa26cda9adcec27789",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.111114+00:00",
+      "started_at": "2026-10-01T18:38:39.908263+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\lstm\\seed_2026.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.111114+00:00"
+    },
+    "latency/lstm/seed_2026": {
+      "fingerprint": "0c67a808eb41c1ce6430d19623ed54a77d610110f3b56caa26cda9adcec27789",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.116596+00:00",
+      "started_at": "2026-10-01T18:38:41.519868+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\lstm\\seed_2026.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.116596+00:00"
+    },
+    "train/main/gru/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_42\\checkpoint.pt",
+      "fingerprint": "10dc9871438c500ade5c959561806f8b07c14f62dfa3330b64f174cf75c73b24",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.191633+00:00",
+      "started_at": "2026-10-01T18:38:42.501433+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.191633+00:00"
+    },
+    "evaluate/main/gru/seed_42": {
+      "fingerprint": "10dc9871438c500ade5c959561806f8b07c14f62dfa3330b64f174cf75c73b24",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.198062+00:00",
+      "started_at": "2026-10-01T19:24:00.699697+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.198062+00:00"
+    },
+    "topk/gru/seed_42": {
+      "fingerprint": "10dc9871438c500ade5c959561806f8b07c14f62dfa3330b64f174cf75c73b24",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.315673+00:00",
+      "started_at": "2026-10-01T19:24:07.111281+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\gru\\seed_42\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.315673+00:00"
+    },
+    "confidence/gru/seed_42": {
+      "fingerprint": "10dc9871438c500ade5c959561806f8b07c14f62dfa3330b64f174cf75c73b24",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.320744+00:00",
+      "started_at": "2026-10-01T18:43:15.719766+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\gru\\seed_42.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.320744+00:00"
+    },
+    "latency/gru/seed_42": {
+      "fingerprint": "10dc9871438c500ade5c959561806f8b07c14f62dfa3330b64f174cf75c73b24",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.324631+00:00",
+      "started_at": "2026-10-01T18:43:20.100716+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\gru\\seed_42.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.324631+00:00"
+    },
+    "train/main/gru/seed_123": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_123\\checkpoint.pt",
+      "fingerprint": "601517964bdaaebea840a3c5b0d97a9afd909bdea638248ce3f19692f5ed6eec",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.390481+00:00",
+      "started_at": "2026-10-01T18:43:21.675058+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.390481+00:00"
+    },
+    "evaluate/main/gru/seed_123": {
+      "fingerprint": "601517964bdaaebea840a3c5b0d97a9afd909bdea638248ce3f19692f5ed6eec",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.395948+00:00",
+      "started_at": "2026-10-01T19:24:07.745615+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_123\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.395948+00:00"
+    },
+    "topk/gru/seed_123": {
+      "fingerprint": "601517964bdaaebea840a3c5b0d97a9afd909bdea638248ce3f19692f5ed6eec",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.516608+00:00",
+      "started_at": "2026-10-01T19:24:14.060614+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\gru\\seed_123\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.516608+00:00"
+    },
+    "confidence/gru/seed_123": {
+      "fingerprint": "601517964bdaaebea840a3c5b0d97a9afd909bdea638248ce3f19692f5ed6eec",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.522375+00:00",
+      "started_at": "2026-10-01T18:46:51.760201+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\gru\\seed_123.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.522375+00:00"
+    },
+    "latency/gru/seed_123": {
+      "fingerprint": "601517964bdaaebea840a3c5b0d97a9afd909bdea638248ce3f19692f5ed6eec",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.527414+00:00",
+      "started_at": "2026-10-01T18:46:53.299751+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\gru\\seed_123.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.527414+00:00"
+    },
+    "train/main/gru/seed_456": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_456\\checkpoint.pt",
+      "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.599874+00:00",
+      "started_at": "2026-10-01T18:46:54.216316+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.599874+00:00"
+    },
+    "evaluate/main/gru/seed_456": {
+      "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.605455+00:00",
+      "started_at": "2026-10-01T19:24:14.678879+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_456\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.605455+00:00"
+    },
+    "topk/gru/seed_456": {
+      "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.720486+00:00",
+      "started_at": "2026-10-01T19:24:21.109204+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\gru\\seed_456\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.720486+00:00"
+    },
+    "confidence/gru/seed_456": {
+      "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.724493+00:00",
+      "started_at": "2026-10-01T18:50:12.488704+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\gru\\seed_456.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.724493+00:00"
+    },
+    "latency/gru/seed_456": {
+      "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.729729+00:00",
+      "started_at": "2026-10-01T18:50:14.005889+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\gru\\seed_456.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.729729+00:00"
+    },
+    "train/main/gru/seed_789": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_789\\checkpoint.pt",
+      "fingerprint": "c405a6e1a3e5d18042868666f4c393b4c8e6bc3b9fd84523c71603a4ee1a2168",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.794830+00:00",
+      "started_at": "2026-10-01T18:50:14.910668+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.794830+00:00"
+    },
+    "evaluate/main/gru/seed_789": {
+      "fingerprint": "c405a6e1a3e5d18042868666f4c393b4c8e6bc3b9fd84523c71603a4ee1a2168",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.801420+00:00",
+      "started_at": "2026-10-01T19:24:21.740460+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_789\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.801420+00:00"
+    },
+    "topk/gru/seed_789": {
+      "fingerprint": "c405a6e1a3e5d18042868666f4c393b4c8e6bc3b9fd84523c71603a4ee1a2168",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.908243+00:00",
+      "started_at": "2026-10-01T19:24:28.287015+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\gru\\seed_789\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.908243+00:00"
+    },
+    "confidence/gru/seed_789": {
+      "fingerprint": "c405a6e1a3e5d18042868666f4c393b4c8e6bc3b9fd84523c71603a4ee1a2168",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.914259+00:00",
+      "started_at": "2026-10-01T18:53:28.469859+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\gru\\seed_789.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.914259+00:00"
+    },
+    "latency/gru/seed_789": {
+      "fingerprint": "c405a6e1a3e5d18042868666f4c393b4c8e6bc3b9fd84523c71603a4ee1a2168",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.920199+00:00",
+      "started_at": "2026-10-01T18:53:29.978858+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\gru\\seed_789.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.920199+00:00"
+    },
+    "train/main/gru/seed_2026": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_2026\\checkpoint.pt",
+      "fingerprint": "f09035a6469a759262968e2bc2877657a86fea3f9cbf209928beaf16290720fb",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.991602+00:00",
+      "started_at": "2026-10-01T18:53:30.862471+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.991602+00:00"
+    },
+    "evaluate/main/gru/seed_2026": {
+      "fingerprint": "f09035a6469a759262968e2bc2877657a86fea3f9cbf209928beaf16290720fb",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:48.997624+00:00",
+      "started_at": "2026-10-01T19:24:28.889846+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\main\\gru\\seed_2026\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:48.997624+00:00"
+    },
+    "topk/gru/seed_2026": {
+      "fingerprint": "f09035a6469a759262968e2bc2877657a86fea3f9cbf209928beaf16290720fb",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.111041+00:00",
+      "started_at": "2026-10-01T19:24:35.190642+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\topk\\gru\\seed_2026\\result.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.111041+00:00"
+    },
+    "confidence/gru/seed_2026": {
+      "fingerprint": "f09035a6469a759262968e2bc2877657a86fea3f9cbf209928beaf16290720fb",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.116083+00:00",
+      "started_at": "2026-10-01T18:57:24.344089+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\confidence\\gru\\seed_2026.json",
+      "threshold_source": "validation",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.116083+00:00"
+    },
+    "latency/gru/seed_2026": {
+      "fingerprint": "f09035a6469a759262968e2bc2877657a86fea3f9cbf209928beaf16290720fb",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.122339+00:00",
+      "started_at": "2026-10-01T18:57:25.895896+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\latency\\gru\\seed_2026.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.122339+00:00"
+    },
+    "train/features_xy/gru/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_xy\\gru\\seed_42\\checkpoint.pt",
+      "fingerprint": "76abcfd34ed0dc2a2ccc48ba1e6402c1218d8ad694aa76941771ba5460a9add2",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.237245+00:00",
+      "started_at": "2026-10-01T18:57:26.833437+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_xy\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.237245+00:00"
+    },
+    "evaluate/features_xy/gru/seed_42": {
+      "fingerprint": "76abcfd34ed0dc2a2ccc48ba1e6402c1218d8ad694aa76941771ba5460a9add2",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.242833+00:00",
+      "started_at": "2026-10-01T19:24:35.813860+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_xy\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.242833+00:00"
+    },
+    "feature_ablation/xy": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\feature_ablation\\features_xy.json",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.336870+00:00",
+      "finished_at": "2026-10-01T19:31:49.337743+00:00"
+    },
+    "train/features_vxy/gru/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_vxy\\gru\\seed_42\\checkpoint.pt",
+      "fingerprint": "fc0eb9c48cbacba6a75e079843384745e2467bd743fb7f55211c642459a3ca51",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.404071+00:00",
+      "started_at": "2026-10-01T19:01:23.521867+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_vxy\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.404071+00:00"
+    },
+    "evaluate/features_vxy/gru/seed_42": {
+      "fingerprint": "fc0eb9c48cbacba6a75e079843384745e2467bd743fb7f55211c642459a3ca51",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.410544+00:00",
+      "started_at": "2026-10-01T19:24:43.561097+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\features_vxy\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.410544+00:00"
+    },
+    "feature_ablation/vxy": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\feature_ablation\\features_vxy.json",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.436997+00:00",
+      "finished_at": "2026-10-01T19:31:49.436997+00:00"
+    },
+    "feature_ablation/xy_vxy": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\feature_ablation\\features_xy_vxy.json",
+      "reused": true,
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.442876+00:00",
+      "finished_at": "2026-10-01T19:31:49.442876+00:00"
+    },
+    "train/history_5/gru/seed_42": {
+      "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\history_5\\gru\\seed_42\\checkpoint.pt",
+      "fingerprint": "f3a7f3f1583c9a3819da1a268be9d78e318d059ea385a68d05ee37dccc6d9ece",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.505385+00:00",
+      "started_at": "2026-10-01T19:03:18.835425+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\history_5\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.505385+00:00"
+    },
+    "evaluate/history_5/gru/seed_42": {
+      "fingerprint": "f3a7f3f1583c9a3819da1a268be9d78e318d059ea385a68d05ee37dccc6d9ece",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.510882+00:00",
+      "started_at": "2026-10-01T19:24:46.937711+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\seeds\\history_5\\gru\\seed_42\\evaluation.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.510882+00:00"
+    },
+    "history_ablation/5": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\history_ablation\\history_5.json",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.603936+00:00",
+      "finished_at": "2026-10-01T19:31:49.603936+00:00"
+    },
+    "history_ablation/10": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\history_ablation\\history_10.json",
+      "reused": true,
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.610605+00:00",
+      "finished_at": "2026-10-01T19:31:49.610605+00:00"
+    },
+    "noise_robustness/transformer/seed_42/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.615027+00:00",
+      "started_at": "2026-10-01T19:07:34.763596+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_42\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.616172+00:00"
+    },
+    "noise_robustness/transformer/seed_42/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.621181+00:00",
+      "started_at": "2026-10-01T19:07:35.601865+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_42\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.621181+00:00"
+    },
+    "noise_robustness/transformer/seed_42/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.625848+00:00",
+      "started_at": "2026-10-01T19:07:36.600021+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_42\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.625848+00:00"
+    },
+    "noise_robustness/transformer/seed_42/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.631119+00:00",
+      "started_at": "2026-10-01T19:07:37.540111+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_42\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.631119+00:00"
+    },
+    "noise_robustness/transformer/seed_123/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.636236+00:00",
+      "started_at": "2026-10-01T19:07:38.490694+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_123\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.636236+00:00"
+    },
+    "noise_robustness/transformer/seed_123/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.641218+00:00",
+      "started_at": "2026-10-01T19:07:39.126357+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_123\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.641218+00:00"
+    },
+    "noise_robustness/transformer/seed_123/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.647986+00:00",
+      "started_at": "2026-10-01T19:07:40.197136+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_123\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.647986+00:00"
+    },
+    "noise_robustness/transformer/seed_123/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.653822+00:00",
+      "started_at": "2026-10-01T19:07:41.155609+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_123\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.653822+00:00"
+    },
+    "noise_robustness/transformer/seed_456/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.659782+00:00",
+      "started_at": "2026-10-01T19:07:42.114147+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_456\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.659782+00:00"
+    },
+    "noise_robustness/transformer/seed_456/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.666321+00:00",
+      "started_at": "2026-10-01T19:07:42.761736+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_456\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.666321+00:00"
+    },
+    "noise_robustness/transformer/seed_456/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.672205+00:00",
+      "started_at": "2026-10-01T19:07:43.734247+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_456\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.672205+00:00"
+    },
+    "noise_robustness/transformer/seed_456/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.678040+00:00",
+      "started_at": "2026-10-01T19:07:44.710527+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_456\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.678040+00:00"
+    },
+    "noise_robustness/transformer/seed_789/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.682160+00:00",
+      "started_at": "2026-10-01T19:07:45.680292+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_789\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.682160+00:00"
+    },
+    "noise_robustness/transformer/seed_789/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.688210+00:00",
+      "started_at": "2026-10-01T19:07:46.330783+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_789\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.688210+00:00"
+    },
+    "noise_robustness/transformer/seed_789/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.693111+00:00",
+      "started_at": "2026-10-01T19:07:47.311309+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_789\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.693111+00:00"
+    },
+    "noise_robustness/transformer/seed_789/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.699662+00:00",
+      "started_at": "2026-10-01T19:07:48.279581+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_789\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.699662+00:00"
+    },
+    "noise_robustness/transformer/seed_2026/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.704665+00:00",
+      "started_at": "2026-10-01T19:07:49.262139+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_2026\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.704665+00:00"
+    },
+    "noise_robustness/transformer/seed_2026/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.709450+00:00",
+      "started_at": "2026-10-01T19:07:49.901838+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_2026\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.709450+00:00"
+    },
+    "noise_robustness/transformer/seed_2026/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.713812+00:00",
+      "started_at": "2026-10-01T19:07:50.858000+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_2026\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.713812+00:00"
+    },
+    "noise_robustness/transformer/seed_2026/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.718954+00:00",
+      "started_at": "2026-10-01T19:07:51.813404+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\transformer\\seed_2026\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.718954+00:00"
+    },
+    "noise_robustness/lstm/seed_42/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.722459+00:00",
+      "started_at": "2026-10-01T19:07:52.800035+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_42\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.722459+00:00"
+    },
+    "noise_robustness/lstm/seed_42/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.726489+00:00",
+      "started_at": "2026-10-01T19:07:53.357523+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_42\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.726489+00:00"
+    },
+    "noise_robustness/lstm/seed_42/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.729624+00:00",
+      "started_at": "2026-10-01T19:07:54.237057+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_42\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.729624+00:00"
+    },
+    "noise_robustness/lstm/seed_42/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.735785+00:00",
+      "started_at": "2026-10-01T19:07:55.119998+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_42\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.735785+00:00"
+    },
+    "noise_robustness/lstm/seed_123/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.740233+00:00",
+      "started_at": "2026-10-01T19:07:56.021900+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_123\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.740233+00:00"
+    },
+    "noise_robustness/lstm/seed_123/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.745337+00:00",
+      "started_at": "2026-10-01T19:07:56.649777+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_123\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.745337+00:00"
+    },
+    "noise_robustness/lstm/seed_123/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.750952+00:00",
+      "started_at": "2026-10-01T19:07:57.540230+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_123\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.750952+00:00"
+    },
+    "noise_robustness/lstm/seed_123/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.754582+00:00",
+      "started_at": "2026-10-01T19:07:58.431767+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_123\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.754582+00:00"
+    },
+    "noise_robustness/lstm/seed_456/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.760591+00:00",
+      "started_at": "2026-10-01T19:07:59.408978+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_456\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.760591+00:00"
+    },
+    "noise_robustness/lstm/seed_456/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.766311+00:00",
+      "started_at": "2026-10-01T19:08:00.126124+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_456\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.766311+00:00"
+    },
+    "noise_robustness/lstm/seed_456/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.770911+00:00",
+      "started_at": "2026-10-01T19:08:01.023877+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_456\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.770911+00:00"
+    },
+    "noise_robustness/lstm/seed_456/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.775519+00:00",
+      "started_at": "2026-10-01T19:08:02.013532+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_456\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.775519+00:00"
+    },
+    "noise_robustness/lstm/seed_789/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.780519+00:00",
+      "started_at": "2026-10-01T19:08:03.040976+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_789\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.780519+00:00"
+    },
+    "noise_robustness/lstm/seed_789/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.787731+00:00",
+      "started_at": "2026-10-01T19:08:03.700873+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_789\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.787731+00:00"
+    },
+    "noise_robustness/lstm/seed_789/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.790728+00:00",
+      "started_at": "2026-10-01T19:08:04.599555+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_789\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.790728+00:00"
+    },
+    "noise_robustness/lstm/seed_789/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.795737+00:00",
+      "started_at": "2026-10-01T19:08:05.491906+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_789\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.795737+00:00"
+    },
+    "noise_robustness/lstm/seed_2026/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.799831+00:00",
+      "started_at": "2026-10-01T19:08:06.540950+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_2026\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.799831+00:00"
+    },
+    "noise_robustness/lstm/seed_2026/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.804541+00:00",
+      "started_at": "2026-10-01T19:08:07.234409+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_2026\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.804541+00:00"
+    },
+    "noise_robustness/lstm/seed_2026/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.810329+00:00",
+      "started_at": "2026-10-01T19:08:08.141454+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_2026\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.810329+00:00"
+    },
+    "noise_robustness/lstm/seed_2026/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.815340+00:00",
+      "started_at": "2026-10-01T19:08:09.034489+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\lstm\\seed_2026\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.815340+00:00"
+    },
+    "noise_robustness/gru/seed_42/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.819934+00:00",
+      "started_at": "2026-10-01T19:08:10.020295+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_42\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.819934+00:00"
+    },
+    "noise_robustness/gru/seed_42/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.825890+00:00",
+      "started_at": "2026-10-01T19:08:10.652831+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_42\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.825890+00:00"
+    },
+    "noise_robustness/gru/seed_42/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.831355+00:00",
+      "started_at": "2026-10-01T19:08:11.516633+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_42\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.831355+00:00"
+    },
+    "noise_robustness/gru/seed_42/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.837501+00:00",
+      "started_at": "2026-10-01T19:08:12.402295+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_42\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.837501+00:00"
+    },
+    "noise_robustness/gru/seed_123/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.843448+00:00",
+      "started_at": "2026-10-01T19:08:13.366000+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_123\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.844215+00:00"
+    },
+    "noise_robustness/gru/seed_123/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.849404+00:00",
+      "started_at": "2026-10-01T19:08:13.999594+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_123\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.849404+00:00"
+    },
+    "noise_robustness/gru/seed_123/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.855263+00:00",
+      "started_at": "2026-10-01T19:08:14.931868+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_123\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.855263+00:00"
+    },
+    "noise_robustness/gru/seed_123/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.860875+00:00",
+      "started_at": "2026-10-01T19:08:15.869862+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_123\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.860875+00:00"
+    },
+    "noise_robustness/gru/seed_456/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.866504+00:00",
+      "started_at": "2026-10-01T19:08:16.836181+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_456\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.866504+00:00"
+    },
+    "noise_robustness/gru/seed_456/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.871510+00:00",
+      "started_at": "2026-10-01T19:08:17.464865+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_456\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.871510+00:00"
+    },
+    "noise_robustness/gru/seed_456/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.875671+00:00",
+      "started_at": "2026-10-01T19:08:18.318773+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_456\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.875671+00:00"
+    },
+    "noise_robustness/gru/seed_456/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.881129+00:00",
+      "started_at": "2026-10-01T19:08:19.197919+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_456\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.881129+00:00"
+    },
+    "noise_robustness/gru/seed_789/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.886608+00:00",
+      "started_at": "2026-10-01T19:08:20.249818+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_789\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.886608+00:00"
+    },
+    "noise_robustness/gru/seed_789/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.891610+00:00",
+      "started_at": "2026-10-01T19:08:20.903533+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_789\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.891610+00:00"
+    },
+    "noise_robustness/gru/seed_789/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.896786+00:00",
+      "started_at": "2026-10-01T19:08:21.851804+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_789\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.896786+00:00"
+    },
+    "noise_robustness/gru/seed_789/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.901890+00:00",
+      "started_at": "2026-10-01T19:08:22.804689+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_789\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.901890+00:00"
+    },
+    "noise_robustness/gru/seed_2026/sigma_0m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.906888+00:00",
+      "started_at": "2026-10-01T19:08:23.760679+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_2026\\sigma_0m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.906888+00:00"
+    },
+    "noise_robustness/gru/seed_2026/sigma_0.1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.910892+00:00",
+      "started_at": "2026-10-01T19:08:24.400939+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_2026\\sigma_0.1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.910892+00:00"
+    },
+    "noise_robustness/gru/seed_2026/sigma_0.5m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.915781+00:00",
+      "started_at": "2026-10-01T19:08:25.340898+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_2026\\sigma_0.5m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.915781+00:00"
+    },
+    "noise_robustness/gru/seed_2026/sigma_1m": {
+      "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:49.920791+00:00",
+      "started_at": "2026-10-01T19:08:26.274010+00:00",
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\noise_robustness\\gru\\seed_2026\\sigma_1m.json",
+      "reused": true,
+      "finished_at": "2026-10-01T19:31:49.920791+00:00"
+    },
+    "aggregation/report": {
+      "artifact": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v2_final\\FINAL_EXPERIMENT_REPORT.md",
+      "status": "completed",
+      "updated_at": "2026-10-01T19:31:51.970830+00:00",
+      "finished_at": "2026-10-01T19:31:51.970830+00:00"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "no_retraining": true,
+  "paper_drafts_edited": false,
+  "tracker_corrected_denominator": "all sampled test points on which tracker probes are made, including history points and points not scored by GRU",
+  "tracker_first_sweep_cost": "32 probes per contiguous test segment; included/excluded columns are both reported",
+  "hybrid": "At scored target samples, measure union(GRU predicted top 8, current beam +/- half-width); during history-only/unscored test points, use local current-beam neighbors; start each segment with a full 32-beam sweep. No periodic full sweeps.",
+  "measurement_noise": "i.i.d. Gaussian in dB, multiplicative on linear per-beam power; fresh per receiver point and beam; common realization shared across compared methods per stride/noise seed",
+  "noise_db_sigma": [
+    0.0,
+    1.0,
+    3.0,
+    6.0
+  ],
+  "noise_seeds": [
+    101,
+    202,
+    303,
+    404,
+    505
+  ],
+  "noiseless_replay_checks": "Passed: tracker accuracies reproduce the saved tracker table; GRU top-8 selected-beam accuracy reproduces saved top-8 inclusion for each seed.",
+  "spatial_split_count": 1,
+  "limitations": [
+    "One guarded spatial split only.",
+    "Saved GRU outputs exist only for the guarded test targets.",
+    "Measurement error is a simplified per-beam power perturbation, not finite-pilot/AWGN receiver simulation."
+  ]
+}

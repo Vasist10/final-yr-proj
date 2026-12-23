@@ -1,0 +1,56 @@
+# config3.yaml — Experiment 3: dual-scenario, larger Transformer, warmup, label smoothing
+
+# Scenarios (merged)
+scenario: "O1_28"
+scenario_2: "O1_3p5"
+
+# Trajectory & prediction horizon
+T: 10
+N: 5
+
+# Transformer architecture (increased capacity)
+d_model: 256
+nhead: 8
+num_layers: 4
+dim_feedforward: 512
+dropout: 0.1
+
+# LSTM / GRU (unchanged)
+hidden_size: 128
+
+# Antenna & codebook
+N_ant: 32
+num_beams: 32
+
+# Training
+batch_size: 128
+lr: 0.0005
+weight_decay: 0.0001
+epochs: 150
+patience: 20
+seed: 42
+grad_clip: 1.0
+
+# DeepMIMO scenario
+tx_set_name: "BS3"
+tx_set_idx: 3
+rx_set: 0
+
+# Dataset
+row_stride: 1
+min_row_length: 20
+max_trajectories: 100000
+max_users: 50000
+num_paths: 10
+train_ratio: 0.6
+val_ratio: 0.2
+
+# Channel / evaluation
+snr_db: 10.0
+
+# Separate cache folder
+cache_dir: "data/cache3"
+
+# Paths — new folders only
+checkpoint_dir: "checkpoints3"
+results_dir: "results3"

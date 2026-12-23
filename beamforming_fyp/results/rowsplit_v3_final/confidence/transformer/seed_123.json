@@ -1,0 +1,17 @@
+{
+  "model": "transformer",
+  "seed": 123,
+  "fingerprint": "d9bb03e2a84778bb42bc8dc3dd2a4d5d31711e3520540098eb508be21f9ff6ef",
+  "threshold": 0.9253705739974976,
+  "validation_target_accepted_accuracy": 0.95,
+  "validation_accepted": 0.059245960502693,
+  "validation_accepted_accuracy": 0.9503030303030303,
+  "test_accepted_percentage": 6.362705724860225,
+  "test_fallback_percentage": 93.63729427513977,
+  "test_accepted_accuracy": 0.9237623762376238,
+  "hybrid_accuracy_with_exhaustive_fallback": 0.9951492243483739,
+  "hybrid_se": 2.9185502529144287,
+  "average_beams_searched": 30.02756122529333,
+  "search_reduction": 0.06163871170958346,
+  "fallback_definition": "exhaustive search on the same test channel"
+}

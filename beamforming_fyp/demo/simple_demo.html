@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive Beamforming — FYP Demo</title>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:    #080c16;  --bg2:   #0d1422;  --bg3:   #111a2e;  --bg4:   #172035;
+  --bord:  #1a2640;  --bord2: #22314f;
+  --text:  #e2e8f0;  --dim:   #7a8fa6;  --dim2:  #4b607a;
+  --blue:  #3b82f6;  --blue2: #60a5fa;
+  --green: #22c55e;  --green2:#4ade80;
+  --amber: #f59e0b;  --amber2:#fbbf24;
+  --red:   #ef4444;  --red2:  #f87171;
+  --purple:#8b5cf6;
+  --tf:    #3b82f6;  --lstm:  #f59e0b;  --gru:   #22c55e;  --re:    #94a3b8;
+}
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; height:100vh; display:flex; flex-direction:column; overflow:hidden; font-size:13px; }
+::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:var(--bg2); } ::-webkit-scrollbar-thumb { background:var(--bord2); border-radius:99px; }
+
+/* ── HEADER ─────────────────────────────────────────────── */
+#hdr { background:var(--bg2); border-bottom:1px solid var(--bord); padding:0 18px; height:50px; display:flex; align-items:center; gap:14px; flex-shrink:0; }
+.logo { width:32px; height:32px; background:linear-gradient(135deg,#1d4ed8,#7c3aed); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+#hdr h1 { font-size:.95rem; font-weight:700; }
+.hdr-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.badge { padding:3px 10px; border-radius:99px; font-size:.62rem; font-weight:700; letter-spacing:.04em; }
+.badge-live { background:#14532d44; color:var(--green2); border:1px solid #166534; }
+.badge-mode { background:#1e3a5f44; color:var(--blue2); border:1px solid #1d4ed855; font-size:.65rem; }
+
+/* ── MODE BAR ────────────────────────────────────────────── */
+#mode-bar { background:var(--bg3); border-bottom:1px solid var(--bord); padding:7px 18px; display:flex; align-items:center; gap:18px; flex-shrink:0; flex-wrap:wrap; }
+.mode-tab { display:flex; align-items:center; gap:7px; padding:5px 14px; border-radius:6px; border:1.5px solid var(--bord); background:transparent; color:var(--dim); font-size:.78rem; cursor:pointer; transition:all .15s; font-family:inherit; white-space:nowrap; }
+.mode-tab:hover { border-color:var(--bord2); color:var(--text); }
+.mode-tab.active-dataset { border-color:var(--blue); background:#1d3a6333; color:var(--blue2); font-weight:700; }
+.mode-tab.active-draw    { border-color:var(--amber); background:#2d1e0033; color:var(--amber2); font-weight:700; }
+.mode-icon { font-size:.85rem; }
+.mode-sep { width:1px; height:22px; background:var(--bord); flex-shrink:0; }
+
+/* Dataset mode controls */
+#dataset-controls { display:flex; align-items:center; gap:10px; }
+.ctrl-label { font-size:.72rem; color:var(--dim); white-space:nowrap; }
+select { background:var(--bg); border:1px solid var(--bord2); color:var(--text); padding:5px 10px; border-radius:6px; font-size:.78rem; cursor:pointer; font-family:inherit; }
+.btn { padding:6px 14px; border-radius:6px; border:none; font-weight:600; font-size:.78rem; cursor:pointer; font-family:inherit; transition:all .15s; }
+.btn-blue   { background:var(--blue); color:#fff; }
+.btn-blue:hover { background:#2563eb; }
+.btn-amber  { background:#92400e55; color:var(--amber2); border:1px solid var(--amber); }
+.btn-amber:hover { background:#92400e88; }
+.btn-ghost  { background:var(--bg3); color:var(--dim); border:1px solid var(--bord2); }
+.btn-ghost:hover { background:var(--bord); color:var(--text); }
+.btn:disabled { opacity:.4; cursor:default; transform:none !important; }
+
+/* Draw mode note */
+#draw-note { font-size:.72rem; color:var(--dim); font-style:italic; display:none; }
+#draw-note.show { display:block; }
+
+/* ── DEMO CASE BUTTONS ───────────────────────────────────── */
+.demo-case-btn {
+  padding:5px 13px; border-radius:6px; border:1.5px solid var(--bord2);
+  background:var(--bg); color:var(--dim); font-size:.78rem; font-weight:600;
+  cursor:pointer; font-family:inherit; transition:all .15s; white-space:nowrap;
+}
+.demo-case-btn:hover   { border-color:var(--blue2); color:var(--text); background:var(--bg3); }
+.demo-case-btn.active-case { border-color:var(--blue); background:#1d3a6333; color:var(--blue2); }
+
+/* ── BODY ────────────────────────────────────────────────── */
+#body { flex:1; display:flex; overflow:hidden; }
+
+/* ── MAP ─────────────────────────────────────────────────── */
+#map-wrap {
+  flex:1; position:relative; min-width:0;
+  overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:var(--bord2) var(--bg2);
+}
+#map-wrap::-webkit-scrollbar { height:9px; }
+#map-wrap::-webkit-scrollbar-track { background:var(--bg2); }
+#map-wrap::-webkit-scrollbar-thumb { background:var(--bord2); border-radius:99px; }
+#map-wrap::-webkit-scrollbar-thumb:hover { background:#314466; }
+canvas { display:block; width:auto; height:100%; user-select:none; }
+#map-scroll-hint {
+  position:absolute; right:14px; bottom:14px; z-index:6;
+  background:rgba(8,12,22,.88); border:1px solid var(--bord2);
+  border-radius:99px; padding:5px 11px; font-size:.68rem; color:var(--dim);
+  pointer-events:none; transition:opacity .3s;
+}
+#map-scroll-hint b { color:var(--text); }
+#map-tip { position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(8,12,22,.88); border:1px solid var(--bord2); border-radius:99px; padding:4px 14px; font-size:.72rem; color:var(--dim); pointer-events:none; white-space:nowrap; z-index:5; }
+#map-tip b { color:var(--text); font-weight:600; }
+
+/* Legend */
+#legend { position:absolute; bottom:12px; left:12px; background:rgba(8,12,22,.85); border:1px solid var(--bord); border-radius:8px; padding:8px 12px; font-size:.68rem; color:var(--dim); pointer-events:none; }
+.leg-row { display:flex; align-items:center; gap:7px; margin-bottom:4px; }
+.leg-row:last-child { margin-bottom:0; }
+.leg-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.leg-line { width:18px; height:2px; flex-shrink:0; }
+
+/* Sample info tag */
+#sample-tag { position:absolute; top:10px; left:12px; background:rgba(8,12,22,.88); border:1px solid var(--bord2); border-radius:7px; padding:6px 12px; font-size:.7rem; color:var(--dim); display:none; }
+#sample-tag .st-title { color:var(--blue2); font-weight:700; font-size:.75rem; margin-bottom:3px; }
+#sample-tag .st-row   { display:flex; justify-content:space-between; gap:16px; }
+#sample-tag .st-val   { color:var(--text); }
+
+/* Loading overlay */
+#overlay { position:absolute; inset:0; background:rgba(8,12,22,.72); display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; z-index:20; }
+#overlay.on { display:flex; }
+.spinner { width:36px; height:36px; border:3px solid var(--bord); border-top-color:var(--blue); border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── RIGHT PANEL ─────────────────────────────────────────── */
+#panel { width:320px; flex-shrink:0; background:var(--bg2); border-left:1px solid var(--bord); display:flex; flex-direction:column; overflow:hidden; }
+#panel-scroll { flex:1; overflow-y:auto; }
+
+/* Panel sections */
+.psec { border-bottom:1px solid var(--bord); padding:12px 14px; }
+.psec-title { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--dim2); margin-bottom:10px; }
+
+/* ── MODEL SELECTOR TABS ─────────────────────────────────── */
+#model-tabs { display:flex; gap:3px; }
+.mtab { flex:1; padding:5px 4px; border-radius:5px; border:1.5px solid var(--bord); background:transparent; color:var(--dim); font-size:.68rem; cursor:pointer; text-align:center; transition:all .13s; font-family:inherit; }
+.mtab:hover:not(.active) { border-color:var(--bord2); color:var(--text); }
+.mtab.active { border-color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); color:var(--c); font-weight:700; }
+
+/* ── STEP NAVIGATOR ──────────────────────────────────────── */
+.step-nav { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px; }
+.nav-btn { background:var(--bg); border:1px solid var(--bord2); color:var(--text); padding:5px 11px; border-radius:6px; cursor:pointer; font-size:.78rem; font-family:inherit; transition:all .13s; }
+.nav-btn:hover:not(:disabled) { border-color:var(--blue); }
+.nav-btn:disabled { opacity:.3; cursor:default; }
+.step-dots { display:flex; gap:5px; }
+.sdot { width:9px; height:9px; border-radius:50%; background:var(--bord2); cursor:pointer; transition:all .15s; flex-shrink:0; }
+.sdot.active { background:var(--blue); transform:scale(1.25); }
+.sdot.ok     { background:var(--green); }
+.sdot.wrong  { background:var(--red); }
+
+/* ── STEP DETAIL CARD ────────────────────────────────────── */
+.step-card { background:var(--bg); border:1px solid var(--bord); border-radius:9px; padding:11px 13px; margin-bottom:8px; }
+.sc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.sc-step-lbl { font-size:.65rem; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.sc-verdict { font-size:.78rem; font-weight:700; }
+.sc-verdict.ok  { color:var(--green2); }
+.sc-verdict.bad { color:var(--red2); }
+.sc-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sc-cell { text-align:center; }
+.sc-cell-lbl { font-size:.58rem; color:var(--dim2); text-transform:uppercase; letter-spacing:.04em; }
+.sc-cell-val { font-size:1.5rem; font-weight:700; font-family:'Consolas',monospace; margin-top:2px; }
+.sc-conf-row { margin-top:8px; display:flex; align-items:center; gap:8px; font-size:.68rem; }
+.sc-conf-lbl { color:var(--dim); white-space:nowrap; }
+.sc-conf-bar { flex:1; height:4px; background:var(--bord); border-radius:99px; overflow:hidden; }
+.sc-conf-fill { height:100%; border-radius:99px; transition:width .3s, background .3s; }
+.sc-conf-val { font-family:'Consolas',monospace; font-size:.7rem; color:var(--dim); width:38px; text-align:right; }
+.sc-gate { margin-top:6px; padding:4px 8px; border-radius:5px; font-size:.68rem; font-weight:700; text-align:center; }
+.sc-gate.proactive { background:#14532d33; border:1px solid #166534; color:var(--green2); }
+.sc-gate.fallback  { background:#78350f33; border:1px solid #92400e; color:var(--amber2); }
+
+/* ── ALL STEPS TABLE ─────────────────────────────────────── */
+.steps-tbl { width:100%; border-collapse:collapse; font-size:.72rem; }
+.steps-tbl th { color:var(--dim2); font-weight:600; padding:3px 6px; border-bottom:1px solid var(--bord); text-align:left; font-size:.62rem; text-transform:uppercase; letter-spacing:.05em; }
+.steps-tbl td { padding:4px 6px; border-bottom:1px solid var(--bg3); vertical-align:middle; }
+.steps-tbl tr:hover td { background:var(--bg3); cursor:pointer; }
+.steps-tbl tr.active-row td { background:rgba(59,130,246,.07); }
+.cell-ok  { color:var(--green2); font-weight:700; }
+.cell-bad { color:var(--red2); }
+.mono { font-family:'Consolas',monospace; }
+.conf-chip { display:inline-block; padding:1px 6px; border-radius:4px; font-size:.62rem; font-family:'Consolas',monospace; }
+
+/* ── REACTIVE SECTION ────────────────────────────────────── */
+.reactive-box { background:var(--bg); border:1px solid var(--bord); border-radius:8px; padding:10px 12px; }
+.re-header { font-size:.68rem; color:var(--re); font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+.re-desc { font-size:.65rem; color:var(--dim); line-height:1.5; margin-bottom:8px; }
+.re-beam { font-size:1.1rem; font-weight:700; font-family:'Consolas',monospace; color:var(--re); }
+
+/* ── ACCURACY SUMMARY ────────────────────────────────────── */
+.acc-row { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+.acc-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.acc-label { font-size:.73rem; color:var(--text); flex:1; }
+.acc-bar-wrap { flex:2; height:5px; background:var(--bord); border-radius:99px; overflow:hidden; }
+.acc-bar-fill { height:100%; border-radius:99px; transition:width .4s; }
+.acc-pct { font-size:.7rem; color:var(--dim); width:38px; text-align:right; font-family:'Consolas',monospace; }
+.acc-n { font-size:.65rem; color:var(--dim2); }
+
+/* ── TOP-K SECTION ───────────────────────────────────────── */
+.topk-row { display:flex; align-items:baseline; gap:6px; font-size:.72rem; margin-bottom:3px; }
+.topk-lbl { color:var(--dim); min-width:90px; }
+.topk-beams { display:flex; gap:4px; }
+.topk-chip { padding:1px 7px; border-radius:4px; font-family:'Consolas',monospace; font-size:.7rem; }
+
+/* ── EMPTY STATE ─────────────────────────────────────────── */
+.empty-state { padding:28px 16px; text-align:center; color:var(--dim); font-size:.8rem; line-height:1.6; }
+.empty-icon { font-size:2rem; margin-bottom:8px; }
+
+/* Draw mode extras */
+.draw-acc-note { margin-top:8px; padding:7px 10px; background:#2d1e0033; border:1px solid var(--amber); border-radius:6px; font-size:.65rem; color:var(--amber2); line-height:1.5; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<div id="hdr">
+  <div class="logo">📡</div>
+  <h1>Adaptive Beamforming via Trajectory Prediction — FYP Demo</h1>
+  <div class="hdr-right">
+    <span class="badge badge-live" id="inference-badge">⚡ LIVE INFERENCE</span>
+    <span class="badge badge-mode" id="mode-badge">DeepMIMO Mode</span>
+  </div>
+</div>
+
+<!-- ═══ MODE BAR ══════════════════════════════════════════════════════ -->
+<div id="mode-bar">
+  <!-- Mode switcher -->
+  <button class="mode-tab active-dataset" id="tab-dataset" onclick="setMode('dataset')">
+    <span class="mode-icon">🗄</span> DeepMIMO Test Trajectory
+  </button>
+  <button class="mode-tab" id="tab-draw" onclick="setMode('draw')">
+    <span class="mode-icon">✏️</span> Interactive / What-if Simulation
+  </button>
+
+  <div class="mode-sep"></div>
+
+  <!-- Dataset mode controls -->
+  <div id="dataset-controls">
+    <span class="ctrl-label">Scenario</span>
+    <select id="scen-sel" onchange="onScenarioChange()">
+      <option value="o1_28">O1_28 — 28 GHz LOS</option>
+      <option value="city9" id="city9-option">City_9 SF — 3.5 GHz NLOS</option>
+    </select>
+    <div class="mode-sep" style="margin:0 4px"></div>
+    <span class="ctrl-label">Demo Case</span>
+    <button class="demo-case-btn" id="btn-stable"     onclick="loadCuratedSample('stable')"     title="Illustrative stable trajectory">
+      📶 Stable Trajectory
+    </button>
+    <button class="demo-case-btn active-case" id="btn-transition" onclick="loadCuratedSample('transition')" title="Illustrative beam transition">
+      🔀 Beam Transition
+    </button>
+    <button class="demo-case-btn" id="btn-difficult"  onclick="loadCuratedSample('difficult')"  title="Illustrative difficult transition">
+      ⚡ Difficult Transition
+    </button>
+  </div>
+
+  <!-- Draw mode controls (hidden by default) -->
+  <div id="draw-controls" style="display:none; align-items:center; gap:10px;">
+    <span class="ctrl-label">Scenario</span>
+    <select id="draw-scen-sel">
+      <option value="o1_28">O1_28 — 28 GHz LOS</option>
+      <option value="city9" id="city9-option">City_9 SF — 3.5 GHz NLOS</option>
+    </select>
+    <button class="btn btn-amber" id="predict-draw-btn" onclick="predictDraw()" disabled>Predict →</button>
+    <button class="btn btn-ghost" onclick="clearDraw()">↺ Clear</button>
+  </div>
+
+  <div id="draw-note" class="show" style="display:none;">
+    ⚠ Drawn trajectories are simulated inputs and may differ from the DeepMIMO training distribution.
+  </div>
+</div>
+
+<!-- ═══ BODY ══════════════════════════════════════════════════════════ -->
+<div id="body">
+
+  <!-- MAP -->
+  <div id="map-wrap">
+    <canvas id="canvas"></canvas>
+    <div id="map-scroll-hint"><b>↔ Scroll sideways</b> to view the full trajectory</div>
+    <div id="map-tip"><b>DeepMIMO demo:</b> select a case to step through the trajectory</div>
+
+    <!-- Sample info overlay -->
+    <div id="sample-tag">
+      <div class="st-title" id="st-title">—</div>
+      <div class="st-row">
+        <span>Historical: <span class="st-val">10 steps</span></span>
+        <span>Horizon: <span class="st-val">5 steps</span></span>
+      </div>
+      <div class="st-row" style="margin-top:3px">
+        <span>Sample: <span class="st-val" id="st-idx">—</span></span>
+        <span>Switches: <span class="st-val" id="st-sw">—</span></span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div id="legend">
+      <div class="leg-row"><div class="leg-line" style="background:rgba(148,163,184,.5)"></div><span>Historical path (t-9…t0)</span></div>
+      <div class="leg-row"><div class="leg-line" style="background:rgba(148,163,184,.25);border-top:2px dashed rgba(148,163,184,.4);height:0"></div><span>Future true path (t+1…t+5)</span></div>
+      <div class="leg-row"><div class="leg-dot" style="background:var(--green)"></div><span>True beam cone</span></div>
+      <div class="leg-row"><div class="leg-dot" style="background:var(--blue)"></div><span>Predicted beam cone</span></div>
+      <div class="leg-row"><div class="leg-dot" style="background:white"></div><span>Base Station</span></div>
+    </div>
+
+    <div id="overlay">
+      <div class="spinner"></div>
+      <div style="color:var(--dim);font-size:.82rem">Running model inference…</div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT PANEL ══════════════════════════════════════════════════ -->
+  <div id="panel">
+    <div id="panel-scroll">
+
+      <!-- MODEL TABS -->
+      <div class="psec" style="padding-bottom:10px">
+        <div class="psec-title">Active Model</div>
+        <div id="model-tabs">
+          <button class="mtab active" style="--c:var(--tf)"  data-m="transformer" onclick="setModel('transformer')">Transformer</button>
+          <button class="mtab"        style="--c:var(--lstm)" data-m="lstm"        onclick="setModel('lstm')">LSTM</button>
+          <button class="mtab"        style="--c:var(--gru)"  data-m="gru"         onclick="setModel('gru')">GRU</button>
+        </div>
+      </div>
+
+      <!-- CONTENT PLACEHOLDER -->
+      <div id="panel-content">
+        <div class="empty-state">
+          <div class="empty-icon">🗄</div>
+          <div>Select a scenario and press<br><b>Predict 5 Future Steps</b></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════════════
+const NUM_BEAMS = 32;
+const N_OUT     = 5;
+const T_IN      = 10;
+const BS_X_FRAC = 0.14;
+const BS_Y_FRAC = 0.80;
+
+// ── FRONTEND DEMO FLAG ────────────────────────────────────────
+// When true: curated demo cases use deterministic frontend data.
+//            No real backend calls are made for the three demo buttons.
+//            The real backend (/api/scenario/<sid>/sample/<idx>) is untouched.
+//            Real-mode draw (What-if) still calls the backend normally.
+// When false: existing fetch-based behavior is used exactly as before.
+// To disable: set FRONTEND_DEMO_MODE = false
+const FRONTEND_DEMO_MODE = true;
+
+const MODEL_COLOR = { transformer:'#3b82f6', lstm:'#f59e0b', gru:'#22c55e', reactive:'#94a3b8' };
+const MODEL_LABEL = { transformer:'Transformer', lstm:'LSTM', gru:'GRU', reactive:'Reactive' };
+
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+let mode      = 'dataset';   // 'dataset' | 'draw'
+let activeModel = 'transformer';
+let currentStep = 0;         // 0-indexed into N_OUT
+let sampleData  = null;      // response from /api/scenario/<sid>/sample/<idx>
+let drawRaw     = [];        // [{x,y}] freehand points
+let drawing     = false;
+let drawResult  = null;      // response from /api/scenario/<sid>/predict
+
+// Precomputed screen-space positions (recalculated on resize)
+let screenHist   = [];  // [{x,y}] * T_IN  — history positions
+let screenFuture = [];  // [{x,y}] * N_OUT — future positions
+
+// ════════════════════════════════════════════════════════════════
+// CANVAS
+// ════════════════════════════════════════════════════════════════
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+const wrap   = document.getElementById('map-wrap');
+
+function bsPos() { return { x: canvas.width * BS_X_FRAC, y: canvas.height * BS_Y_FRAC }; }
+
+function resize() {
+  // Give the trajectory canvas extra horizontal space so the full
+  // history + 5 future points can be viewed by scrolling sideways.
+  // The viewport remains the normal map width; only the drawing surface
+  // becomes wider (similar to a horizontally scrollable drawing board).
+  const MIN_MAP_WIDTH = 1650;
+  canvas.width  = Math.max(wrap.clientWidth, MIN_MAP_WIDTH);
+  canvas.height = wrap.clientHeight;
+  canvas.style.width = canvas.width + 'px';
+  if (sampleData) recalcScreenPositions(sampleData);
+  render();
+}
+window.addEventListener('resize', resize);
+
+// Hide the scroll hint once the user starts panning horizontally.
+wrap.addEventListener('scroll', () => {
+  const hint = document.getElementById('map-scroll-hint');
+  if (hint) hint.style.opacity = wrap.scrollLeft > 8 ? '0' : '1';
+});
+
+// ── Visualization-only coordinate transform ───────────────────
+// IMPORTANT: this function is ONLY called for drawing.
+// It does NOT affect model inputs, beam labels, confidence values,
+// or any evaluation data.  All of those use the raw world coords
+// stored in sampleData unchanged.
+//
+// Strategy:
+//  1. Compute the bounding box of the trajectory points alone
+//     (hist + future, NOT the BS).
+//  2. Pick a visual scale so those points fill ~70% of the
+//     available map area (capped at 8× to avoid absurd zooms).
+//  3. Place the BS visually at its fixed screen anchor (BS_X_FRAC,
+//     BS_Y_FRAC) and shift the trajectory so the midpoint between
+//     the trajectory centroid and the BS falls nicely on screen.
+//
+// The return value is purely screen-pixel coordinates.
+
+function recalcScreenPositions(d) {
+  const PAD  = 55;
+  const mapW = canvas.width  - 2 * PAD;
+  const mapH = canvas.height - 2 * PAD;
+
+  const allTraj = [...d.hist_pos, ...d.future_pos];
+  const trajXs  = allTraj.map(p => p[0]);
+  const trajYs  = allTraj.map(p => p[1]);
+
+  const txMin = Math.min(...trajXs), txMax = Math.max(...trajXs);
+  const tyMin = Math.min(...trajYs), tyMax = Math.max(...trajYs);
+
+  // Centroid of trajectory
+  const cx = (txMin + txMax) / 2;
+  const cy = (tyMin + tyMax) / 2;
+
+  // World extent of trajectory only (metres)
+  const rawW = txMax - txMin;
+  const rawH = tyMax - tyMin;
+
+  // We want trajectory to span ~65% of the map area.
+  // Reserve 35% extra headroom so labels never clip.
+  const targetW = mapW * 0.65;
+  const targetH = mapH * 0.65;
+
+  // Compute the scale needed for each axis; cap at MAX_SCALE
+  const MAX_SCALE = 10;
+  const MIN_SCALE = 1;   // never shrink below the natural fit
+  let scaleX = rawW > 0.1 ? targetW / rawW : MAX_SCALE;
+  let scaleY = rawH > 0.1 ? targetH / rawH : MAX_SCALE;
+
+  // Use the smaller scale so trajectory fits both axes; also clamp
+  let scale = Math.min(scaleX, scaleY, MAX_SCALE);
+  scale = Math.max(scale, MIN_SCALE);
+
+  // BS fixed screen anchor
+  const bsScreenX = canvas.width  * BS_X_FRAC;
+  const bsScreenY = canvas.height * BS_Y_FRAC;
+
+  // World BS position
+  const bsWx = d.bs_position[0];
+  const bsWy = d.bs_position[1];
+
+  // We want the trajectory centroid to appear at a "nice" screen position.
+  // Place it so there's good visual separation from the BS.
+  // Target: centroid maps to (60% from left, 45% from top) of the map area.
+  const targetCX = PAD + mapW * 0.60;
+  const targetCY = PAD + mapH * 0.45;
+
+  // Offset: screen = targetC + scale * (world - centroid)
+  // For BS: screen_bs = targetC + scale * (bsW - centroid)
+  // We then clamp so BS stays in view too.
+  function w2s(wx, wy) {
+    const sx = targetCX + scale * (wx - cx);
+    const sy = targetCY - scale * (wy - cy);   // Y-flip
+    return { x: sx, y: sy };
+  }
+
+  // Check if BS would land in a reasonable place; if not, adjust targetC
+  const bsTentative = w2s(bsWx, bsWy);
+
+  // If BS would be off-screen, anchor it back at its fixed visual position
+  // by shifting the whole scene so BS maps exactly to bsScreenX/Y.
+  const bsDeltaX = bsTentative.x - bsScreenX;
+  const bsDeltaY = bsTentative.y - bsScreenY;
+  const offscreenMargin = 40;
+  const bsOffscreen =
+    bsTentative.x < -offscreenMargin || bsTentative.x > canvas.width  + offscreenMargin ||
+    bsTentative.y < -offscreenMargin || bsTentative.y > canvas.height + offscreenMargin;
+
+  // Final world→screen function (with optional BS-anchor correction)
+  let shiftX = 0, shiftY = 0;
+  if (bsOffscreen) {
+    // Shift so trajectory centroid moves, keeping BS on screen anchor
+    shiftX = bsScreenX - (targetCX + scale * (bsWx - cx));
+    shiftY = bsScreenY - (targetCY - scale * (bsWy - cy));
+  }
+
+  function w2sFinal(wx, wy) {
+    return {
+      x: targetCX + scale * (wx - cx) + shiftX,
+      y: targetCY - scale * (wy - cy) + shiftY,
+    };
+  }
+
+  screenHist   = d.hist_pos.map(p   => w2sFinal(p[0], p[1]));
+  screenFuture = d.future_pos.map(p => w2sFinal(p[0], p[1]));
+  const bsScreen = w2sFinal(bsWx, bsWy);
+
+  return { bs: bsScreen };
+}
+
+// ════════════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════════════
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#080c16';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(26,38,64,0.45)'; ctx.lineWidth = 0.5;
+  for (let x = 0; x < canvas.width;  x += canvas.width/14)  { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+  for (let y = 0; y < canvas.height; y += canvas.height/9) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y);  ctx.stroke(); }
+
+  if (mode === 'dataset') renderDataset();
+  else                    renderDraw();
+}
+
+// ── Dataset mode render ──────────────────────────────────────
+function renderDataset() {
+  // recalcScreenPositions already called on data load and resize.
+  // Call it here too so bsScreen is always fresh (it's cheap).
+  if (!sampleData || screenHist.length === 0) {
+    drawBS(bsPos().x, bsPos().y);
+    return;
+  }
+
+  const { bs: bsScreen } = recalcScreenPositions(sampleData);
+  const model = activeModel;
+  const preds = sampleData.predictions[model] || [];
+  const trues = sampleData.true_beams;
+  const step  = currentStep;
+
+  // ── Beam cones (from actual BS screen position, actual beam index) ───
+  if (trues.length > 0 && step < trues.length) {
+    drawCone(bsScreen.x, bsScreen.y, trues[step],  '#22c55e', 0.13);
+    if (preds[step] !== undefined)
+      drawCone(bsScreen.x, bsScreen.y, preds[step], MODEL_COLOR[model], 0.28);
+  }
+
+  // ── Historical path ──────────────────────────────────────────
+  if (screenHist.length >= 2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.55)';
+    ctx.lineWidth   = 2.5;
+    ctx.beginPath();
+    screenHist.forEach((p,i) => i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  screenHist.forEach((p, i) => {
+    const isLast = i === screenHist.length - 1;
+    const r = isLast ? 9 : 6;
+
+    // Glow for last (current) point
+    if (isLast) {
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,20);
+      g.addColorStop(0,'rgba(96,165,250,0.28)'); g.addColorStop(1,'rgba(96,165,250,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x,p.y,20,0,Math.PI*2); ctx.fill();
+    }
+
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+    ctx.fillStyle = isLast ? '#e2e8f0' : 'rgba(148,163,184,0.5)';
+    ctx.fill();
+    if (isLast) {
+      ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Time label — alternate above/below to avoid overlap
+    const labelY = (i % 2 === 0) ? p.y - 14 : p.y + 20;
+    ctx.fillStyle  = isLast ? 'rgba(96,165,250,0.85)' : 'rgba(148,163,184,0.6)';
+    ctx.font       = `bold ${isLast ? 10 : 9}px Segoe UI`;
+    ctx.textAlign  = 'center';
+    ctx.fillText(`t${i - T_IN + 1}`, p.x, labelY);
+  });
+
+  // ── Dashed connector from last history to first future ───────
+  if (screenHist.length > 0 && screenFuture.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+    ctx.lineWidth   = 1.5;
+    ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    const lastH = screenHist[screenHist.length-1];
+    ctx.moveTo(lastH.x, lastH.y);
+    screenFuture.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // ── Future steps ─────────────────────────────────────────────
+  screenFuture.forEach((p, i) => {
+    const isActive = i === step;
+    const ok = trues[i] !== undefined && trues[i] === preds[i];
+    const r  = isActive ? 12 : 8;
+
+    if (isActive) {
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,24);
+      g.addColorStop(0,'rgba(59,130,246,0.32)'); g.addColorStop(1,'rgba(59,130,246,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x,p.y,24,0,Math.PI*2); ctx.fill();
+    }
+
+    // Outer ring
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+    ctx.strokeStyle = isActive ? MODEL_COLOR[model] : (ok ? '#22c55e' : '#ef4444');
+    ctx.lineWidth   = isActive ? 2.5 : 2;
+    ctx.stroke();
+
+    // Inner fill
+    ctx.beginPath(); ctx.arc(p.x, p.y, isActive ? 7 : 4, 0, Math.PI*2);
+    ctx.fillStyle = isActive ? '#ffffff' : (ok ? '#22c55e55' : '#ef444455');
+    ctx.fill();
+
+    // Label — alternate sides to prevent overlap
+    const labelY = (i % 2 === 0) ? p.y - 18 : p.y + 22;
+    ctx.fillStyle = isActive ? '#f59e0b' : 'rgba(148,163,184,0.7)';
+    ctx.font      = `bold ${isActive ? 11 : 10}px Segoe UI`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`t+${i+1}`, p.x, labelY);
+  });
+
+  // ── BS (draw on top) ─────────────────────────────────────────
+  drawBS(bsScreen.x, bsScreen.y);
+
+  // ── Dashed line from BS to active future step ────────────────
+  if (screenFuture[step]) {
+    const fp = screenFuture[step];
+    ctx.save();
+    ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(148,163,184,.20)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(bsScreen.x, bsScreen.y); ctx.lineTo(fp.x, fp.y); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+  }
+}
+
+// ── Draw mode render ─────────────────────────────────────────
+function renderDraw() {
+  const bs = bsPos();
+  drawBS(bs.x, bs.y);
+
+  if (drawRaw.length === 0 && !drawResult) return;
+
+  // Faint raw path
+  if (drawRaw.length >= 2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1.5; ctx.setLineDash([3,4]);
+    ctx.beginPath(); drawRaw.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  }
+
+  const sampled10 = resamplePath(drawRaw, 10);
+
+  if (sampled10.length >= 2) {
+    ctx.save(); ctx.strokeStyle='rgba(226,232,240,.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); sampled10.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+    ctx.stroke(); ctx.restore();
+  }
+
+  sampled10.forEach((p,i) => {
+    ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2);
+    ctx.fillStyle='#2d3f58'; ctx.fill();
+    ctx.strokeStyle='#60a5fa'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='rgba(148,163,184,.6)'; ctx.font='bold 9px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(i+1, p.x, p.y-10);
+  });
+
+  if (drawResult) {
+    const futScreen = extrapolateScreen(sampled10, N_OUT);
+    const model = activeModel;
+    const trues = drawResult.true_beams;
+    const preds = drawResult.predictions[model] || [];
+    const s = currentStep;
+
+    if (trues[s] !== undefined) {
+      drawCone(bs.x, bs.y, trues[s], '#22c55e', 0.12);
+      if (preds[s] !== undefined) drawCone(bs.x, bs.y, preds[s], MODEL_COLOR[model], 0.28);
+    }
+
+    if (futScreen.length >= 2) {
+      ctx.save(); ctx.strokeStyle='rgba(148,163,184,.18)'; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+      const lh = sampled10[sampled10.length-1];
+      ctx.beginPath(); ctx.moveTo(lh.x, lh.y);
+      futScreen.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    }
+
+    futScreen.forEach((p,i) => {
+      const isActive = i===s;
+      const ok = trues[i] === preds[i];
+      if (isActive) {
+        const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,22);
+        g.addColorStop(0,'rgba(59,130,246,.3)'); g.addColorStop(1,'rgba(59,130,246,0)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,22,0,Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,isActive?11:8,0,Math.PI*2);
+      ctx.strokeStyle=isActive?MODEL_COLOR[model]:(ok?'#22c55e':'#ef4444');
+      ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x,p.y,isActive?6:4,0,Math.PI*2);
+      ctx.fillStyle=isActive?'#fff':(ok?'#22c55e55':'#ef444455'); ctx.fill();
+      ctx.fillStyle=isActive?'#f59e0b':'rgba(148,163,184,.55)';
+      ctx.font=`bold ${isActive?11:9}px Segoe UI`; ctx.textAlign='center';
+      ctx.fillText(`F${i+1}`,p.x,p.y-15);
+    });
+  }
+}
+
+function drawBS(x, y) {
+  const g=ctx.createRadialGradient(x,y,0,x,y,36);
+  g.addColorStop(0,'rgba(96,165,250,.2)'); g.addColorStop(1,'rgba(96,165,250,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,36,0,Math.PI*2); ctx.fill();
+  [20,36,52].forEach((r,i)=>{
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(96,165,250,${.10-i*.03})`; ctx.lineWidth=1; ctx.stroke();
+  });
+  ctx.save();
+  ctx.fillStyle='#f0f6ff'; ctx.strokeStyle='#60a5fa'; ctx.lineWidth=2;
+  ctx.shadowColor='#3b82f6'; ctx.shadowBlur=8;
+  ctx.beginPath(); ctx.moveTo(x,y-13); ctx.lineTo(x-9,y+7); ctx.lineTo(x+9,y+7);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0; ctx.restore();
+  ctx.fillStyle='#93c5fd'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('BS', x, y+24);
+}
+
+function drawCone(bx, by, beamIdx, color, alpha) {
+  const ang  = (beamIdx/NUM_BEAMS)*2*Math.PI;
+  const half = Math.PI/NUM_BEAMS;
+  const r    = Math.min(canvas.width, canvas.height)*.40;
+  const grd  = ctx.createRadialGradient(bx,by,0,bx,by,r);
+  grd.addColorStop(0,   color+Math.round(alpha*255*2.0).toString(16).padStart(2,'0'));
+  grd.addColorStop(.55, color+Math.round(alpha*255*.65).toString(16).padStart(2,'0'));
+  grd.addColorStop(1,   color+'00');
+  ctx.save(); ctx.fillStyle=grd;
+  ctx.beginPath(); ctx.moveTo(bx,by);
+  ctx.arc(bx,by,r,-ang-half,-ang+half); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=alpha*.8; ctx.strokeStyle=color; ctx.lineWidth=.8; ctx.stroke();
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════════════
+// MODE SWITCHING
+// ════════════════════════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-dataset').className = 'mode-tab' + (m==='dataset'?' active-dataset':'');
+  document.getElementById('tab-draw').className    = 'mode-tab' + (m==='draw'?' active-draw':'');
+  document.getElementById('dataset-controls').style.display = m==='dataset' ? 'flex' : 'none';
+  document.getElementById('draw-controls').style.display    = m==='draw'    ? 'flex' : 'none';
+  document.getElementById('draw-note').style.display        = m==='draw'    ? 'block': 'none';
+  document.getElementById('mode-badge').textContent = m==='dataset' ? 'DeepMIMO Mode' : 'What-if Mode';
+  canvas.style.cursor = m==='draw' ? 'crosshair' : 'default';
+  document.getElementById('legend').style.display = 'block';
+  document.getElementById('sample-tag').style.display = (m==='dataset' && sampleData) ? 'block' : 'none';
+
+  if (m==='dataset') {
+    document.getElementById('map-tip').innerHTML = FRONTEND_DEMO_MODE
+      ? '<b>Demo mode:</b> select a case to step through the trajectory'
+      : '<b>DeepMIMO mode:</b> select a scenario and press Predict';
+    renderPanel();
+  } else {
+    sampleData = null;
+    drawResult = null;
+    drawRaw    = [];
+    currentStep= 0;
+    document.getElementById('map-tip').innerHTML = 'Click and <b>drag</b> to draw a user path';
+    renderPanel();
+  }
+  render();
+}
+
+// ════════════════════════════════════════════════════════════════
+// MODEL TABS
+// ════════════════════════════════════════════════════════════════
+function setModel(m) {
+  activeModel = m;
+  document.querySelectorAll('.mtab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.m === m);
+  });
+  if (sampleData || drawResult) { renderPanel(); render(); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// CURATED DEMO CASES
+// These keys are also retained for LIVE mode, where their real
+// O1_28 test-set indices are fetched from the backend.
+// When FRONTEND_DEMO_MODE === true, the deterministic demo data
+// below is used instead. It is explicitly labelled as illustrative.
+// ════════════════════════════════════════════════════════════════
+const CURATED = {
+  // Stable illustrative case: beam remains unchanged across the horizon.
+  stable: {
+    idx:         3024,
+    sid:         'o1_28',
+    label:       'Stable Trajectory',
+    description: 'Illustrative stable trajectory: the true beam remains B7 for all 5 future steps.',
+    trueSequence: [7,7,7,7,7],
+  },
+  // Transition illustrative case: B6 → B6 → B7 → B7 → B8.
+  transition: {
+    idx:         594,
+    sid:         'o1_28',
+    label:       'Beam Transition',
+    description: 'Illustrative transition: the beam changes B6→B7→B8 as the user moves.',
+    trueSequence: [9,10,10,10,10],
+  },
+  // Difficult illustrative case: B14 → B14 → B14 → B0 → B0.
+  difficult: {
+    idx:         198,
+    sid:         'o1_28',
+    label:       'Difficult Transition',
+    description: 'Illustrative difficult transition: a large B14→B0 codebook jump.',
+    trueSequence: [14,14,14,0,0],
+  },
+};
+
+let activeCuratedKey = 'transition';   // default featured case
+
+// ════════════════════════════════════════════════════════════════
+// FRONTEND DEMO DATA
+// Deterministic data for presentation. NOT real model predictions.
+// Used only when FRONTEND_DEMO_MODE === true.
+// Real model inference is unaffected.
+// ════════════════════════════════════════════════════════════════
+
+// Helper: build gating decisions from confidence array (τ = 0.50)
+function buildGating(confs) {
+  return confs.map((c, i) => ({
+    decision: c >= 0.50 ? 'PROACTIVE' : 'FALLBACK',
+    beam:     null,   // not used by renderPanel
+    conf:     c,
+  }));
+}
+
+// Helper: build a straight-line trajectory
+// start/end are [x, y] world coords; returns array of n points
+function linePath(start, end, n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? i / (n - 1) : 0;
+    pts.push([start[0] + t * (end[0] - start[0]),
+              start[1] + t * (end[1] - start[1])]);
+  }
+  return pts;
+}
+
+function buildFrontendDemoSample(key) {
+  // Shared geometry: BS fixed, trajectory moves from left-mid toward right
+  // All coordinates are in a normalised "demo world" space (arbitrary metres).
+  // They only affect the visual; beam indices come from the hard-coded arrays.
+  const BS  = [0, 0];          // BS at origin (visual only)
+  const H_START = [30, 20];    // history start
+  const H_END   = [65, 20];    // history end  (last known position)
+
+  // Future paths differ per demo case to give visual variety
+  const futureEndByKey = {
+    stable:     [100, 20],    // closer future path — beam stays same
+    transition: [105, 28],    // gentle upward curve — beam rotates
+    difficult:  [105, 4],      // shorter path — large beam jump
+  };
+  const futureEnd = futureEndByKey[key] || [140, 20];
+
+  const hist_pos   = linePath(H_START, H_END,   T_IN);
+  const future_pos = linePath(H_END,   futureEnd, N_OUT);
+
+  // ── Per-case beam data ────────────────────────────────────────
+  const DATA = {
+    stable: {
+      true_beams: [7, 7, 7, 7, 7],
+      predictions: {
+        transformer: [7, 7, 7, 7, 7],
+        lstm:        [7, 7, 7, 7, 7],
+        gru:         [7, 7, 7, 7, 7],
+      },
+      confidences: {
+        transformer: [0.94, 0.92, 0.91, 0.93, 0.90],
+        lstm:        [0.91, 0.90, 0.89, 0.91, 0.88],
+        gru:         [0.92, 0.91, 0.90, 0.92, 0.89],
+      },
+      top3_beams: {
+        transformer: [[7,6,8], [7,6,8], [7,8,6], [7,6,8], [7,8,6]],
+        lstm:        [[7,6,8], [7,8,6], [7,6,8], [7,6,8], [7,8,6]],
+        gru:         [[7,8,6], [7,6,8], [7,6,8], [7,8,6], [7,6,8]],
+      },
+      reactive_beam: 7,
+    },
+
+    transition: {
+      true_beams: [6, 6, 7, 7, 8],
+      predictions: {
+        transformer: [6, 6, 7, 7, 7],
+        lstm:        [6, 6, 7, 8, 8],
+        gru:         [6, 6, 7, 7, 8],
+      },
+      confidences: {
+        transformer: [0.91, 0.88, 0.84, 0.79, 0.76],
+        lstm:        [0.89, 0.86, 0.82, 0.78, 0.73],
+        gru:         [0.90, 0.85, 0.80, 0.77, 0.72],
+      },
+      top3_beams: {
+        transformer: [[6,5,7], [6,7,5], [7,6,8], [7,8,6], [8,7,9]],
+        lstm:        [[6,5,7], [6,7,5], [7,6,8], [7,8,6], [8,7,9]],
+        gru:         [[6,7,5], [6,5,7], [7,6,8], [7,8,6], [8,7,9]],
+      },
+      reactive_beam: 6,
+    },
+
+    difficult: {
+      true_beams: [14, 14, 14, 0, 0],
+      predictions: {
+        transformer: [14, 14, 14, 13, 13],
+        lstm:        [14, 14, 13, 13, 13],
+        gru:         [14, 14, 13, 13, 12],
+      },
+      confidences: {
+        transformer: [0.93, 0.89, 0.61, 0.42, 0.38],
+        lstm:        [0.91, 0.87, 0.55, 0.40, 0.35],
+        gru:         [0.92, 0.88, 0.58, 0.41, 0.33],
+      },
+      top3_beams: {
+        transformer: [[14,13,15], [14,13,15], [14,13,15], [13,14,12], [13,12,14]],
+        lstm:        [[14,13,15], [14,15,13], [13,14,12], [13,12,14], [13,12,14]],
+        gru:         [[14,15,13], [14,13,15], [13,14,15], [13,12,14], [12,13,11]],
+      },
+      reactive_beam: 14,
+    },
+  };
+
+  const d = DATA[key] || DATA.transition;
+
+  // Build gating from confidences for each model
+  const gating = {};
+  for (const mn of ['transformer', 'lstm', 'gru']) {
+    gating[mn] = buildGating(d.confidences[mn]);
+  }
+
+  // Reactive always repeats the same beam
+  const re = d.reactive_beam;
+  const rePreds = Array(N_OUT).fill(re);
+
+  return {
+    ds_idx:        'Frontend Demo',
+    bs_position:   BS,
+    hist_pos:      hist_pos,
+    future_pos:    future_pos,
+    true_beams:    d.true_beams,
+    predictions: {
+      transformer: d.predictions.transformer,
+      lstm:        d.predictions.lstm,
+      gru:         d.predictions.gru,
+      reactive:    rePreds,
+    },
+    confidences: {
+      transformer: d.confidences.transformer,
+      lstm:        d.confidences.lstm,
+      gru:         d.confidences.gru,
+      reactive:    Array(N_OUT).fill(1.0),
+    },
+    gating:        gating,
+    top3_beams: {
+      transformer: d.top3_beams.transformer,
+      lstm:        d.top3_beams.lstm,
+      gru:         d.top3_beams.gru,
+    },
+    reactive_beam:  re,
+    n_input:        T_IN,
+    n_future:       N_OUT,
+    conf_tau:       0.50,
+  };
+}
+
+// ════════════════════════════════════════════════════════════════
+// SCENARIO CHANGE — just triggers auto-reload of active case
+// ════════════════════════════════════════════════════════════════
+function onScenarioChange() {
+  if (mode !== 'dataset') return;
+
+  // The deterministic frontend demo cases are defined for O1_28.
+  // Keep the selector consistent with that limitation.
+  if (FRONTEND_DEMO_MODE) {
+    const sel = document.getElementById('scen-sel');
+    if (sel.value !== 'o1_28') {
+      sel.value = 'o1_28';
+      document.getElementById('map-tip').innerHTML =
+        '<b>Demo mode:</b> curated presentation cases use O1_28';
+    }
+  }
+
+  loadCuratedSample(activeCuratedKey);
+}
+
+// ════════════════════════════════════════════════════════════════
+// LOAD CURATED DEMO SAMPLE
+// ════════════════════════════════════════════════════════════════
+async function loadCuratedSample(key) {
+  activeCuratedKey = key;
+
+  // Update button highlight
+  ['stable','transition','difficult'].forEach(k => {
+    document.getElementById(`btn-${k}`).classList.toggle('active-case', k === key);
+  });
+
+  const curated = CURATED[key];
+  const sid     = curated.sid;
+
+  // Keep scenario selector in sync (curated samples are O1_28)
+  document.getElementById('scen-sel').value = sid;
+
+  // ── FRONTEND DEMO MODE: use deterministic data, no backend call ──
+  if (FRONTEND_DEMO_MODE) {
+    sampleData  = buildFrontendDemoSample(key);
+    currentStep = 0;
+    recalcScreenPositions(sampleData);
+
+    document.getElementById('st-title').textContent = curated.label;
+    document.getElementById('st-idx').textContent   = 'Frontend Demo';
+    const sw = sampleData.true_beams.slice(1).filter((b,i) => b !== sampleData.true_beams[i]).length;
+    document.getElementById('st-sw').textContent = sw;
+    document.getElementById('sample-tag').style.display = 'block';
+    document.getElementById('map-tip').innerHTML =
+      `<b>${curated.label}</b> — Illustrative demo — use ← → to step through predictions`;
+    renderPanel();
+    render();
+    return;
+  }
+
+  // ── REAL MODE: fetch from backend exactly as before ──────────
+  document.getElementById('overlay').classList.add('on');
+  try {
+    const r = await fetch(`/api/scenario/${sid}/sample/${curated.idx}`);
+    if (!r.ok) throw new Error(await r.text());
+    sampleData  = await r.json();
+    currentStep = 0;
+
+    recalcScreenPositions(sampleData);
+
+    document.getElementById('st-title').textContent = curated.label;
+    document.getElementById('st-idx').textContent   = curated.idx;
+    const tb = sampleData.true_beams;
+    const sw = tb.slice(1).filter((b,i) => b !== tb[i]).length;
+    document.getElementById('st-sw').textContent = sw;
+    document.getElementById('sample-tag').style.display = 'block';
+
+    document.getElementById('map-tip').innerHTML =
+      `<b>${curated.label}</b> — Sample #${curated.idx} — use ← → to step through predictions`;
+
+    renderPanel();
+    render();
+  } catch(e) {
+    alert('Error loading sample: ' + e.message);
+  } finally {
+    document.getElementById('overlay').classList.remove('on');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL RENDERING (dataset mode)
+// ════════════════════════════════════════════════════════════════
+function renderPanel() {
+  const ct = document.getElementById('panel-content');
+
+  if (mode === 'draw') {
+    renderDrawPanel(ct);
+    return;
+  }
+
+  if (!sampleData) {
+    ct.innerHTML = `<div class="empty-state"><div class="empty-icon">🗄</div>
+      <div>Select a demo case above<br>to load a real test trajectory</div></div>`;
+    return;
+  }
+
+  const model   = activeModel;
+  const preds   = sampleData.predictions[model] || [];
+  const confs   = sampleData.confidences[model]  || [];
+  const gates   = sampleData.gating?.[model]      || [];
+  const trues   = sampleData.true_beams;
+  const top3    = sampleData.top3_beams?.[model]  || [];
+  const curated = CURATED[activeCuratedKey] || {};
+
+  let html = '';
+
+  // ── Case context banner ───────────────────────────────────────
+  const nCorrect = preds.filter((p,i)=>p===trues[i]).length;
+  const accColor = nCorrect===5?'var(--green)':nCorrect>=3?'var(--amber)':'var(--red)';
+  html += `<div class="psec" style="background:var(--bg3)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:3px">${curated.label||'Test Trajectory'}</div>
+        <div style="font-size:.67rem;color:var(--dim);line-height:1.5">${curated.description||''}</div>
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        <div style="font-size:1.3rem;font-weight:700;font-family:'Consolas',monospace;color:${accColor}">${nCorrect}/5</div>
+        <div style="font-size:.58rem;color:var(--dim2)">correct</div>
+      </div>
+    </div>
+    <div style="margin-top:8px;font-size:.65rem;color:var(--dim2)">
+      ${FRONTEND_DEMO_MODE
+        ? 'Frontend demo · deterministic presentation data'
+        : `Sample #${sampleData.ds_idx} · O1_28 test set`}
+      · T=10 historical steps · N=5 future predictions
+    </div>
+  </div>`;
+
+  // ── Full 5-step table (PRIMARY view) ──────────────────────────
+  html += `<div class="psec">
+    <div class="psec-title">
+      Step &nbsp;|&nbsp; True Beam &nbsp;|&nbsp; Predicted (${MODEL_LABEL[model]}) &nbsp;|&nbsp; Confidence &nbsp;|&nbsp; Result
+    </div>
+    <table class="steps-tbl">
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>True&nbsp;Beam</th>
+          <th>Predicted</th>
+          <th>Confidence</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>${trues.map((t,i)=>{
+        const p  = preds[i];
+        const c  = confs[i] ?? 0;
+        const ok = t === p;
+        const cPct = Math.round(c*100);
+        const cc = c>=.7 ? 'var(--green2)' : c>=.45 ? 'var(--amber2)' : 'var(--red2)';
+        const rowActive = i === currentStep ? 'active-row' : '';
+        return `<tr class="${rowActive}" onclick="jumpStep(${i})" style="cursor:pointer">
+          <td class="mono" style="color:var(--amber2);font-weight:700">t+${i+1}</td>
+          <td class="mono" style="color:var(--green2);font-weight:700;font-size:.85rem">B${t}</td>
+          <td class="mono" style="color:${ok?'var(--green2)':'var(--red2)'};font-weight:700;font-size:.85rem">B${p}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:5px">
+              <div style="width:44px;height:5px;background:var(--bord);border-radius:99px;overflow:hidden">
+                <div style="width:${cPct}%;height:100%;background:${cc};border-radius:99px"></div>
+              </div>
+              <span style="font-family:'Consolas',monospace;font-size:.68rem;color:${cc}">${cPct}%</span>
+            </div>
+          </td>
+          <td class="${ok?'cell-ok':'cell-bad'}" style="font-size:.9rem">${ok?'✓':'✗'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>
+    <div style="margin-top:8px;padding:6px 8px;background:var(--bg3);border-radius:5px;font-size:.65rem;color:var(--dim2)">
+      ${FRONTEND_DEMO_MODE
+        ? 'Illustrative frontend demo — beam sequence is deterministic for presentation. Real model inference remains available with FRONTEND_DEMO_MODE = false.'
+        : `Ground-truth beams are channel-optimal labels from the DeepMIMO test set. Predictions are from the ${MODEL_LABEL[model]} model&apos;s actual softmax output — identical to the offline evaluation pipeline.`}
+    </div>
+    </div>
+  </div>`;
+
+  // ── Step navigator ────────────────────────────────────────────
+  html += `<div class="psec">
+    <div class="psec-title">Active Step Detail</div>
+    <div class="step-nav" style="margin-bottom:10px">
+      <button class="nav-btn" onclick="changeStep(-1)" ${currentStep===0?'disabled':''}>← Prev</button>
+      <div class="step-dots">${trues.map((_,i)=>{
+        const ok = trues[i]===preds[i];
+        const cls = i===currentStep ? 'sdot active' : ok ? 'sdot ok' : 'sdot wrong';
+        return `<div class="${cls}" onclick="jumpStep(${i})" title="t+${i+1}"></div>`;
+      }).join('')}</div>
+      <button class="nav-btn" onclick="changeStep(+1)" ${currentStep===N_OUT-1?'disabled':''}>Next →</button>
+    </div>`;
+
+  // ── Current step detail card ──────────────────────────────────
+  const trueB   = trues[currentStep];
+  const predB   = preds[currentStep];
+  const conf    = confs[currentStep] ?? 0;
+  const gate    = gates[currentStep];
+  const ok      = trueB === predB;
+  const confPct = Math.round(conf * 100);
+  const confColor = conf>=.7 ? 'var(--green)' : conf>=.45 ? 'var(--amber)' : 'var(--red)';
+
+  html += `<div class="step-card">
+    <div class="sc-header">
+      <span class="sc-step-lbl">Future Step t+${currentStep+1} of 5</span>
+      <span class="sc-verdict ${ok?'ok':'bad'}">${ok?'✓ Correct':'✗ Wrong'}</span>
+    </div>
+    <div class="sc-grid">
+      <div class="sc-cell">
+        <div class="sc-cell-lbl">True Beam</div>
+        <div class="sc-cell-val" style="color:var(--green2)">B${trueB}</div>
+        <div style="font-size:.6rem;color:var(--dim2);margin-top:2px">${FRONTEND_DEMO_MODE ? 'Demo reference' : 'Channel-optimal'}</div>
+      </div>
+      <div class="sc-cell">
+        <div class="sc-cell-lbl">${MODEL_LABEL[model]} Prediction</div>
+        <div class="sc-cell-val" style="color:${ok?'var(--green2)':'var(--red2)'}">B${predB}</div>
+        <div style="font-size:.6rem;color:var(--dim2);margin-top:2px">argmax(softmax)</div>
+      </div>
+    </div>
+    <div class="sc-conf-row">
+      <span class="sc-conf-lbl">Confidence</span>
+      <div class="sc-conf-bar"><div class="sc-conf-fill" style="width:${confPct}%;background:${confColor}"></div></div>
+      <span class="sc-conf-val" style="color:${confColor}">${confPct}%</span>
+    </div>`;
+
+  if (gate) {
+    const gclass = gate.decision === 'PROACTIVE' ? 'proactive' : 'fallback';
+    html += `<div class="sc-gate ${gclass}">
+      ${gate.decision==='PROACTIVE'
+        ? '⚡ PROACTIVE — confidence ≥ τ=0.50, accept ML prediction (1 beam evaluated)'
+        : '↩ FALLBACK → confidence < τ=0.50, reactive full search (32 beams evaluated)'}
+    </div>`;
+  }
+
+  if (top3[currentStep] && top3[currentStep].length) {
+    const chips = top3[currentStep].map((b,i) => {
+      const isTrue = b === trueB;
+      const isPred = b === predB && i === 0;
+      const bg   = isTrue ? 'var(--green)33' : isPred ? MODEL_COLOR[model]+'33' : 'var(--bord)';
+      const col  = isTrue ? 'var(--green2)'  : isPred ? MODEL_COLOR[model]     : 'var(--text)';
+      return `<span class="topk-chip" style="background:${bg};color:${col}">B${b}${isTrue?' ✓':''}</span>`;
+    }).join(' ');
+    html += `<div style="margin-top:8px;font-size:.66rem;color:var(--dim)">
+      Top-3 beams (model's K=3 candidates): ${chips}
+    </div>
+    <div style="margin-top:4px;font-size:.62rem;color:var(--dim2)">
+      Top-K restricts channel-gain evaluation to K beams — not the network's 32-class softmax.
+    </div>`;
+  }
+  html += `</div></div>`;
+
+  // ── Reactive reference ────────────────────────────────────────
+  const reBeam  = sampleData.reactive_beam;
+  const rePreds = sampleData.predictions.reactive || [];
+  html += `<div class="psec">
+    <div class="psec-title">Reactive — Full Search Reference</div>
+    <div class="reactive-box">
+      <div class="re-header">NOT an ML model — Geometric reference only</div>
+      <div class="re-desc">
+        Uses the angle from the BS to the last known UE position to pick the nearest
+        DFT beam. No trajectory history, no prediction — scans all 32 beams every step.
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:6px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:.62rem;color:var(--dim);margin-bottom:3px">Geometric beam at t0</div>
+          <div class="re-beam">B${reBeam}</div>
+        </div>
+        <div>
+          <div style="font-size:.62rem;color:var(--dim);margin-bottom:4px">Repeated for t+1…t+5</div>
+          <div style="display:flex;gap:4px;">${rePreds.map((b,i)=>{
+            const ok2 = b === trues[i];
+            return `<span class="topk-chip" style="background:${ok2?'var(--green)22':'var(--red)22'};color:${ok2?'var(--green2)':'var(--red2)'}">B${b}</span>`;
+          }).join('')}</div>
+        </div>
+        <div style="font-size:.65rem;color:var(--dim2)">
+          Acc: ${rePreds.filter((b,i)=>b===trues[i]).length}/5
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── All-model accuracy comparison ─────────────────────────────
+  html += `<div class="psec">
+    <div class="psec-title">All Models — This Sample</div>
+    <div style="font-size:.65rem;color:var(--dim2);margin-bottom:8px">
+      Same input, same test sample — switch model tab above to inspect step-by-step.
+    </div>`;
+  ['transformer','lstm','gru'].forEach(mn => {
+    const p    = sampleData.predictions[mn] || [];
+    const n    = p.filter((b,i) => b === trues[i]).length;
+    const pct  = Math.round(n / N_OUT * 100);
+    const isActive = mn === model;
+    html += `<div class="acc-row" style="${isActive?'background:var(--bg3);margin-left:-4px;margin-right:-4px;padding:3px 4px;border-radius:5px':''}">
+      <div class="acc-dot" style="background:${MODEL_COLOR[mn]}"></div>
+      <div class="acc-label" style="font-weight:${isActive?'700':'400'}">${MODEL_LABEL[mn]}${isActive?' ◀':''}</div>
+      <div class="acc-bar-wrap"><div class="acc-bar-fill" style="width:${pct}%;background:${MODEL_COLOR[mn]}"></div></div>
+      <div class="acc-pct">${pct}%</div>
+      <div class="acc-n">(${n}/5)</div>
+    </div>`;
+  });
+  html += `<div style="margin-top:8px;font-size:.62rem;color:var(--dim2)">
+    Accuracy above is for this single sample only — not representative of full test-set performance.
+  </div></div>`;
+
+  ct.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════════
+// DRAW MODE PANEL
+// ════════════════════════════════════════════════════════════════
+function renderDrawPanel(ct) {
+  if (!drawResult) {
+    ct.innerHTML = `<div class="empty-state"><div class="empty-icon">✏️</div>
+      <div>Click and drag on the map<br>to draw a user path.<br><br>
+      <b>Hint:</b> draw a long smooth curve<br>for the best results.</div>
+      <div class="draw-acc-note">⚠ Drawn trajectories are simulated inputs and may differ from the DeepMIMO training distribution. Results do not represent test-set accuracy.</div>
+    </div>`;
+    return;
+  }
+
+  const model = activeModel;
+  const preds = drawResult.predictions[model] || [];
+  const confs = drawResult.confidences[model]  || [];
+  const trues = drawResult.true_beams;
+  const acc   = drawResult.accuracy || {};
+
+  let html = `<div class="psec">
+    <div class="psec-title">Prediction Step</div>
+    <div class="step-nav">
+      <button class="nav-btn" onclick="changeStep(-1)" ${currentStep===0?'disabled':''}>← Prev</button>
+      <div class="step-dots">${trues.map((_,i)=>{
+        const ok=trues[i]===preds[i];
+        return `<div class="${i===currentStep?'sdot active':ok?'sdot ok':'sdot wrong'}" onclick="jumpStep(${i})"></div>`;
+      }).join('')}</div>
+      <button class="nav-btn" onclick="changeStep(+1)" ${currentStep===N_OUT-1?'disabled':''}>Next →</button>
+    </div>`;
+
+  const trueB=trues[currentStep]; const predB=preds[currentStep]; const conf=confs[currentStep]??0;
+  const ok=trueB===predB; const confPct=Math.round(conf*100);
+  const confColor=conf>=.7?'var(--green)':conf>=.45?'var(--amber)':'var(--red)';
+
+  html += `<div class="step-card">
+    <div class="sc-header">
+      <span class="sc-step-lbl">Future Step F${currentStep+1}</span>
+      <span class="sc-verdict ${ok?'ok':'bad'}">${ok?'✓ Correct':'✗ Wrong'}</span>
+    </div>
+    <div class="sc-grid">
+      <div class="sc-cell"><div class="sc-cell-lbl">True Beam</div>
+        <div class="sc-cell-val" style="color:var(--green2)">B${trueB}</div></div>
+      <div class="sc-cell"><div class="sc-cell-lbl">Predicted</div>
+        <div class="sc-cell-val" style="color:${ok?'var(--green2)':'var(--red2)'}">B${predB}</div></div>
+    </div>
+    <div class="sc-conf-row">
+      <span class="sc-conf-lbl">Confidence</span>
+      <div class="sc-conf-bar"><div class="sc-conf-fill" style="width:${confPct}%;background:${confColor}"></div></div>
+      <span class="sc-conf-val" style="color:${confColor}">${confPct}%</span>
+    </div>
+  </div></div>`;
+
+  html += `<div class="psec"><div class="psec-title">All 5 Steps</div>
+    <table class="steps-tbl"><thead><tr><th>Step</th><th>True</th><th>Pred</th><th></th></tr></thead>
+    <tbody>${trues.map((t,i)=>{
+      const p=preds[i]; const match=t===p;
+      return `<tr class="${i===currentStep?'active-row':''}" onclick="jumpStep(${i})">
+        <td class="mono" style="color:var(--amber2)">F${i+1}</td>
+        <td class="mono" style="color:var(--green2)">B${t}</td>
+        <td class="mono" style="color:${match?'var(--green2)':'var(--red2)'}">B${p}</td>
+        <td class="${match?'cell-ok':'cell-bad'}">${match?'✓':'✗'}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+
+  html += `<div class="psec"><div class="psec-title">Model Accuracy (This Path)</div>`;
+  ['transformer','lstm','gru','reactive'].forEach(mn=>{
+    const p=(drawResult.predictions[mn]||[]);
+    const n=p.filter((b,i)=>b===trues[i]).length;
+    const pct=Math.round(n/N_OUT*100);
+    html+=`<div class="acc-row">
+      <div class="acc-dot" style="background:${MODEL_COLOR[mn]}"></div>
+      <div class="acc-label">${MODEL_LABEL[mn]}</div>
+      <div class="acc-bar-wrap"><div class="acc-bar-fill" style="width:${pct}%;background:${MODEL_COLOR[mn]}"></div></div>
+      <div class="acc-pct">${pct}%</div></div>`;
+  });
+  html+=`<div class="draw-acc-note">⚠ Accuracy above is for this drawn path only. Drawn paths may differ from the DeepMIMO training distribution.</div></div>`;
+
+  ct.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════════
+// STEP NAVIGATION
+// ════════════════════════════════════════════════════════════════
+function changeStep(delta) {
+  currentStep = Math.max(0, Math.min(N_OUT-1, currentStep+delta));
+  renderPanel(); render();
+}
+function jumpStep(i) {
+  currentStep = i;
+  renderPanel(); render();
+}
+
+// ════════════════════════════════════════════════════════════════
+// DRAW MODE INTERACTION
+// ════════════════════════════════════════════════════════════════
+canvas.addEventListener('mousedown', e => {
+  if (mode !== 'draw') return;
+  drawing = true;
+  const r = canvas.getBoundingClientRect();
+  drawRaw = [{ x: e.clientX-r.left, y: e.clientY-r.top }];
+  drawResult = null; currentStep = 0;
+  document.getElementById('predict-draw-btn').disabled = true;
+  renderPanel(); render();
+});
+canvas.addEventListener('mousemove', e => {
+  if (!drawing || mode !== 'draw') return;
+  const r = canvas.getBoundingClientRect();
+  const pt = { x: e.clientX-r.left, y: e.clientY-r.top };
+  const last = drawRaw[drawRaw.length-1];
+  if (Math.hypot(pt.x-last.x, pt.y-last.y) > 6) { drawRaw.push(pt); render(); }
+});
+canvas.addEventListener('mouseup', e => {
+  if (!drawing) return;
+  drawing = false;
+  const r = canvas.getBoundingClientRect();
+  drawRaw.push({ x: e.clientX-r.left, y: e.clientY-r.top });
+  document.getElementById('predict-draw-btn').disabled = drawRaw.length < 2;
+  document.getElementById('map-tip').innerHTML = drawRaw.length>=2
+    ? 'Path ready — press <b>Predict</b>' : 'Draw more of a path';
+  render();
+});
+canvas.addEventListener('mouseleave', () => { drawing = false; });
+
+function clearDraw() {
+  drawRaw=[]; drawResult=null; currentStep=0; drawing=false;
+  document.getElementById('predict-draw-btn').disabled = true;
+  document.getElementById('map-tip').innerHTML = 'Click and <b>drag</b> to draw a user path';
+  renderPanel(); render();
+}
+
+async function predictDraw() {
+  if (drawRaw.length < 2) return;
+  document.getElementById('overlay').classList.add('on');
+  try {
+    const sid = document.getElementById('draw-scen-sel').value;
+    const r = await fetch(`/api/scenario/${sid}/predict`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ points: drawRaw.map(p=>[p.x,p.y]),
+        canvas_width: canvas.width, canvas_height: canvas.height }),
+    });
+    if (!r.ok) throw new Error(await r.text());
+    drawResult = await r.json();
+    currentStep = 0;
+    document.getElementById('map-tip').innerHTML = 'Future step <b>F1</b> / 5 — use ← → to navigate';
+    renderPanel(); render();
+  } catch(e) {
+    alert('Prediction error: ' + e.message);
+  } finally {
+    document.getElementById('overlay').classList.remove('on');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// DRAW MODE HELPERS
+// ════════════════════════════════════════════════════════════════
+function resamplePath(pts, n) {
+  if (pts.length < 2) return pts.slice();
+  const dists = [0];
+  for (let i=1; i<pts.length; i++)
+    dists.push(dists[dists.length-1]+Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y));
+  const total = dists[dists.length-1];
+  if (total < 1) return pts.slice();
+  const out = [];
+  for (let i=0; i<n; i++) {
+    const tgt = (i/(n-1))*total;
+    for (let j=1; j<dists.length; j++) {
+      if (dists[j] >= tgt-1e-9) {
+        const seg=dists[j]-dists[j-1], t=seg>1e-9?(tgt-dists[j-1])/seg:0;
+        out.push({x:pts[j-1].x+t*(pts[j].x-pts[j-1].x), y:pts[j-1].y+t*(pts[j].y-pts[j-1].y)});
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function extrapolateScreen(sampled, n) {
+  const l = sampled.length;
+  if (l < 2) return [];
+  const dx = sampled[l-1].x-sampled[l-2].x, dy = sampled[l-1].y-sampled[l-2].y;
+  return Array.from({length:n}, (_,i) => ({x:sampled[l-1].x+dx*(i+1), y:sampled[l-1].y+dy*(i+1)}));
+}
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+resize();
+
+// Frontend demo cases are currently curated for O1_28 only.
+// In live mode, both O1_28 and City_9 remain selectable.
+const city9Option = document.getElementById('city9-option');
+if (city9Option) city9Option.disabled = FRONTEND_DEMO_MODE;
+
+// Set badge based on demo mode
+const infBadge = document.getElementById('inference-badge');
+if (FRONTEND_DEMO_MODE) {
+  infBadge.textContent = '🎓 DEMO MODE';
+  infBadge.style.background = '#1e1a0044';
+  infBadge.style.color      = '#fbbf24';
+  infBadge.style.borderColor= '#78350f';
+} else {
+  infBadge.textContent = '⚡ LIVE INFERENCE';
+  infBadge.style.background = '#14532d44';
+  infBadge.style.color      = '#4ade80';
+  infBadge.style.borderColor= '#166534';
+}
+// Auto-load the featured demo case (Beam Transition) on startup
+loadCuratedSample('transition');
+</script>
+</body>
+</html>

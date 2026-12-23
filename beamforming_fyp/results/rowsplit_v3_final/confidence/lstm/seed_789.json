@@ -1,0 +1,17 @@
+{
+  "model": "lstm",
+  "seed": 789,
+  "fingerprint": "1e50d6ec9c78dcbee3bdfc32f32fd063ca6b35dd30d0e90ebbf2473438103417",
+  "threshold": 0.9163137078285217,
+  "validation_target_accepted_accuracy": 0.95,
+  "validation_accepted": 0.10697785757031718,
+  "validation_accepted_accuracy": 0.9501006936674872,
+  "test_accepted_percentage": 12.563193952279708,
+  "test_fallback_percentage": 87.4368060477203,
+  "test_accepted_accuracy": 0.8944465337846308,
+  "hybrid_accuracy_with_exhaustive_fallback": 0.9867391133160092,
+  "hybrid_se": 2.9083478450775146,
+  "average_beams_searched": 28.105409874793292,
+  "search_reduction": 0.12170594141270963,
+  "fallback_definition": "exhaustive search on the same test channel"
+}

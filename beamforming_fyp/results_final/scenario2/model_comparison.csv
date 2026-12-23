@@ -1,0 +1,4 @@
+Model,Top-1 Accuracy,Top-3 Accuracy,Avg Spectral Efficiency (b/s/Hz)
+Transformer,86.29,97.0,0.506
+LSTM,86.85,97.24,0.498
+GRU,85.2,96.94,0.491

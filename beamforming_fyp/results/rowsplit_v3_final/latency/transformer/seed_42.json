@@ -1,0 +1,15 @@
+{
+  "model": "transformer",
+  "seed": 42,
+  "fingerprint": "971072459dbab9b68c6789cc32c79661d6ab15c805718797ad0f8d18c6e59b80",
+  "single_sample_p50_ms": 11.625850002019433,
+  "single_sample_p95_ms": 13.732855004491284,
+  "single_sample_p99_ms": 14.828676000979563,
+  "parameter_count": 1070882,
+  "batch256_p50_ms": 13.606000000436325,
+  "batch256_p95_ms": 19.04396999889286,
+  "batch256_p99_ms": 23.25130099823581,
+  "peak_cuda_memory_mb": 34.71142578125,
+  "model_size_mb": 4.085090637207031,
+  "device": "cuda"
+}

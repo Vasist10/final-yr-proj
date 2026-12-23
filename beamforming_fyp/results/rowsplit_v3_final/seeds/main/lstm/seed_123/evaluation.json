@@ -1,0 +1,45 @@
+{
+  "top1": 0.7787857311599339,
+  "top3": 0.9217576187101346,
+  "misalignment": 0.22121426884006612,
+  "se": 2.6669230461120605,
+  "mean_circular_beam_index_error": 0.7599023545161037,
+  "median_circular_beam_index_error": 0.0,
+  "validation_metrics": {
+    "top1": 0.7759904248952723,
+    "top3": 0.9669658886894076,
+    "misalignment": 0.22400957510472774,
+    "se": 2.6632564067840576,
+    "mean_circular_beam_index_error": 0.4829443447037702,
+    "median_circular_beam_index_error": 0.0
+  },
+  "best_val": 0.7986041307449341,
+  "training_seconds": 612.7102744999793,
+  "avg_epoch_seconds": 6.127102744999792,
+  "parameter_count": 476194,
+  "history_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\lstm\\seed_123\\training_history.csv",
+  "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\lstm\\seed_123\\checkpoint.pt",
+  "fingerprint": "a95108a9d2885a2acb7c03e021af2a6cc9a7cf7567085930893f1e67100e9ef5",
+  "evaluation_schema": 3,
+  "seed": 123,
+  "model": "lstm",
+  "variant": "main",
+  "windows": 12699,
+  "horizons": 5,
+  "beam_predictions": 63495,
+  "horizon_top1": [
+    0.7792739585794157,
+    0.7796676903693204,
+    0.7788014804315301,
+    0.7778565241357587,
+    0.7783290022836444
+  ],
+  "horizon_top3": [
+    0.9214898810929995,
+    0.9213323883770376,
+    0.9209386565871328,
+    0.9222773446728089,
+    0.9227498228206945
+  ],
+  "ece": 0.08747925767326684
+}

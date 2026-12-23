@@ -1,0 +1,65 @@
+{
+  "method": "validation-temperature-calibrated, conflict-feasible, shared-budget adaptive shortlist; exact joint sum-SE assignment",
+  "baseline": "fixed per-user Top-K joint assignment, score-only assignment on adaptive candidates, exhaustive distinct-beam joint oracle",
+  "calibration": "one scalar temperature selected by minimum validation negative log-likelihood per GRU seed",
+  "adaptive_rule": "find minimum-cost Top-K prefixes that admit distinct beams, then greedily allocate remaining slots to the largest next-beam posterior mass",
+  "objective": "equal-power sum spectral efficiency with cross-user DFT-beam leakage",
+  "scenario": "DeepMIMO v4.0.3 O1_28 BS3, receiver-row-disjoint test points",
+  "snapshots_per_seed_and_user_count": 100,
+  "users": [
+    2,
+    3
+  ],
+  "total_budget_multipliers": [
+    2,
+    3,
+    5
+  ],
+  "max_candidates_per_user": 5,
+  "snr_db": 10.0,
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2026
+  ],
+  "calibration_by_seed": [
+    {
+      "seed": 42,
+      "temperature": 0.9068974556173726,
+      "validation_nll": 0.7843105867686933
+    },
+    {
+      "seed": 123,
+      "temperature": 0.8979262886736903,
+      "validation_nll": 0.7728721301816156
+    },
+    {
+      "seed": 456,
+      "temperature": 0.8979262886736903,
+      "validation_nll": 0.7757902589397171
+    },
+    {
+      "seed": 789,
+      "temperature": 0.9068974556173726,
+      "validation_nll": 0.8015030464090215
+    },
+    {
+      "seed": 2026,
+      "temperature": 0.8890438658717329,
+      "validation_nll": 0.8049487421214175
+    }
+  ],
+  "limitations": [
+    "synthetic spatial receiver groups, not timestamped simultaneous-user traces",
+    "target channels are used to choose among probed candidates and in the exhaustive oracle",
+    "candidate count is a proxy for probe cost and excludes training, feedback, switching, and scheduler compute",
+    "exact combinatorial assignment is intended for small user groups"
+  ],
+  "files": [
+    "snapshot_results.csv",
+    "summary.csv",
+    "protocol.json"
+  ]
+}

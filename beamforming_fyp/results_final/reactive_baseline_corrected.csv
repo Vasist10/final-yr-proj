@@ -1,0 +1,8 @@
+scenario,population,split,n_steps,n_valid_steps,top1,top3,avg_se_bps_hz,oracle_se_valid,se_retention_valid,legacy_se,note
+city9_v2,all_step,city9_v2_test_all5horizons,27840,13330,0.010093,0.055675,0.029636,2.943888,0.022233,0.00646,denormalised UE pos vs raw-metre bs_xy
+city9_v2,valid_step,city9_v2_test_validsteps,27840,13330,0.007577,,0.061896,2.943888,0.022233,0.00646,denormalised UE pos vs raw-metre bs_xy
+o1_28_rowsplit_v1,all_step,rowsplit_v1_test_all5horizons,63495,63495,0.01115,0.024569,0.068026,2.923559,0.023446,,denormalised UE pos vs raw-metre bs_xy
+o1_28_rowsplit_v1,valid_step,rowsplit_v1_test_validsteps,63495,63495,0.01115,,0.068026,2.923559,0.023446,,denormalised UE pos vs raw-metre bs_xy
+o1_28_guarded,valid_step_h1,guarded_stride1_test_h1,7810,7804,0.001563,,0.044769,2.975481,0.016339,,h=1 valid targets; equal-budget population
+o1_28_guarded,valid_step_h1,guarded_stride5_test_h1,1006,1004,0.0,,0.028882,2.945605,0.010555,,h=1 valid targets; equal-budget population
+o1_28_guarded,valid_step_h1,guarded_stride10_test_h1,268,268,0.0,,0.022408,2.934065,0.008227,,h=1 valid targets; equal-budget population

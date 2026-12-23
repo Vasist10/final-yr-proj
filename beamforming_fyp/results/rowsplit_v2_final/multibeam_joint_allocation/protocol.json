@@ -1,0 +1,29 @@
+{
+  "scenario": "O1_28 BS3 DeepMIMO ray-traced channels",
+  "snapshot_protocol": "random draws of distinct receiver indices from the receiver-row-disjoint test set; not timestamped or measured concurrent mobility",
+  "users": [
+    2,
+    3
+  ],
+  "shortlist_sizes": [
+    2,
+    3,
+    5
+  ],
+  "snapshots_per_seed_user_count": 100,
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2026
+  ],
+  "snr_db": 10.0,
+  "equal_power_per_user": true,
+  "distinct_dft_beams_per_snapshot": true,
+  "objective": "sum spectral efficiency with cross-user beam leakage",
+  "outputs": [
+    "snapshot_results.csv",
+    "summary.csv"
+  ]
+}

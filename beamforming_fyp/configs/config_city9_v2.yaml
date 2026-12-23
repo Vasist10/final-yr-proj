@@ -1,0 +1,62 @@
+# config_city9_v2.yaml — City9 v2: matched architecture, validated preprocessing
+#
+# Changes from config_city9.yaml:
+#   - dataset_version: v2         → new cache with feature_mean/std, split_metadata
+#   - cache_dir:       data/cache_city9_v2
+#   - checkpoint_dir:  checkpoints_city9_v2
+#   - results_dir:     results_city9_v2
+#   - d_model: 128, nhead: 4, num_layers: 3, dim_feedforward: 256, dropout: 0.05
+#     (matches O1_28 config.yaml Transformer — approved in final design plan)
+#   - batch_size: 256, lr: 0.001, epochs: 100, patience: 15
+#     (matches O1_28 config.yaml training settings)
+#
+# All other settings preserved from config_city9.yaml.
+
+scenario:    "city_9_sanfrancisco_3p5"
+tx_set_name: "BS0"
+tx_set_idx:  0
+rx_set:      0
+
+# Trajectory & prediction horizon
+T: 10
+N: 5
+
+# Transformer architecture — matched to O1_28 (config.yaml)
+d_model:        128
+nhead:          4
+num_layers:     3
+dim_feedforward: 256
+dropout:        0.05
+
+# LSTM / GRU — same as O1_28
+hidden_size: 128
+
+# Antenna & codebook
+N_ant:     32
+num_beams: 32
+
+# Training — matched to O1_28
+batch_size:   256
+lr:           0.001
+weight_decay: 0.0001
+epochs:       100
+patience:     15
+seed:         42
+grad_clip:    1.0
+
+# Dataset
+row_stride:      1
+min_row_length:  20
+max_users:       30000
+num_paths:       10
+train_ratio:     0.6
+val_ratio:       0.2
+
+# Channel / evaluation
+snr_db: 10.0
+
+# Paths — v2 folders only; never overlaps with original city9 or any O1_28 folder
+dataset_version: "v2"
+cache_dir:       "data/cache_city9_v2"
+checkpoint_dir:  "checkpoints_city9_v2"
+results_dir:     "results_city9_v2"

@@ -1,0 +1,12 @@
+{
+  "arch": "lstm",
+  "seed": 456,
+  "n_params": 476194,
+  "best_val_loss": 0.7033191720644633,
+  "top1_acc": 0.3759698271751404,
+  "top3_acc": 0.4609195291996002,
+  "misalignment_rate": 0.6240301728248596,
+  "avg_spectral_efficiency": 1.2557952404022217,
+  "avg_epoch_time_sec": 0.5120101494640137,
+  "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_456\\lstm_best.pt"
+}

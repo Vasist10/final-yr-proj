@@ -1,0 +1,30 @@
+{
+  "issues": [
+    "('o1_28', 'stride1_h1_invalid_targets', 6)",
+    "('o1_28', 'stride5_h1_invalid_targets', 2)"
+  ],
+  "city9_reactive": {
+    "n_windows": 5568,
+    "n_steps": 27840,
+    "n_valid_steps": 13330,
+    "top1_all": 0.010093,
+    "top3_all": 0.055675,
+    "se_all": 0.029636,
+    "top1_valid": 0.007577,
+    "se_valid": 0.061896,
+    "oracle_se_valid": 2.943888,
+    "se_retention_valid": 0.022233
+  },
+  "o1_rowsplit_reactive": {
+    "n_windows": 12699,
+    "n_steps": 63495,
+    "n_valid_steps": 63495,
+    "top1_all": 0.01115,
+    "top3_all": 0.024569,
+    "se_all": 0.068026,
+    "top1_valid": 0.01115,
+    "se_valid": 0.068026,
+    "oracle_se_valid": 2.923559,
+    "se_retention_valid": 0.023446
+  }
+}

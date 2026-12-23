@@ -1,0 +1,15 @@
+{
+  "model": "gru",
+  "seed": 789,
+  "fingerprint": "9434ec3b0f3cacf516b62d332b978499427ae247011fbaf6f4281932558c6b21",
+  "single_sample_p50_ms": 4.4818500027759,
+  "single_sample_p95_ms": 5.996824998874217,
+  "single_sample_p99_ms": 6.33207800077798,
+  "parameter_count": 376098,
+  "batch256_p50_ms": 10.305699997843476,
+  "batch256_p95_ms": 11.4646250000078,
+  "batch256_p99_ms": 11.760319003515178,
+  "peak_cuda_memory_mb": 83.70654296875,
+  "model_size_mb": 1.4347000122070312,
+  "device": "cuda"
+}

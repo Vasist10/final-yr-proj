@@ -1,0 +1,15 @@
+{
+  "model": "lstm",
+  "seed": 42,
+  "fingerprint": "c7224f4dd2177b81b428605597be19bc01ac4eda09d896f3918ccd1c8fb00e2d",
+  "single_sample_p50_ms": 1.2582500021380838,
+  "single_sample_p95_ms": 4.002225002841442,
+  "single_sample_p99_ms": 4.29950699683104,
+  "parameter_count": 476194,
+  "batch256_p50_ms": 8.892749996448401,
+  "batch256_p95_ms": 9.40837999987707,
+  "batch256_p99_ms": 9.547540998974,
+  "peak_cuda_memory_mb": 80.79150390625,
+  "model_size_mb": 1.8165359497070312,
+  "device": "cuda"
+}

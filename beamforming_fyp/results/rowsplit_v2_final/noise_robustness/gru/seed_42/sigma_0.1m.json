@@ -1,0 +1,11 @@
+{
+  "model": "gru",
+  "seed": 42,
+  "noise_std_m": 0.1,
+  "noise_model": "independent Gaussian on x,y,vx,vy; velocity uses m/sample",
+  "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+  "top1": 0.5632254508228994,
+  "top3": 0.8543507362784472,
+  "misalignment": 0.43677454917710057,
+  "se": 2.139785051345825
+}

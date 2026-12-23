@@ -1,0 +1,5 @@
+split_unit,split_seed,train_rows,validation_rows,test_rows,train_windows,validation_windows,test_windows,model_name,top1_acc,top3_acc,misalignment_rate,avg_se,oracle_se,reactive_se,avg_epoch_time_sec,parameter_count,parameter_storage_mb,batch1_latency_ms,peak_device_memory_mb,profile_device
+receiver_row,42,77,25,27,24729,8355,12699,transformer,0.727994,0.910828,0.272006,2.5691,2.9484,0.068026,,1070882,4.0851,3.5866,16.9985,cuda
+receiver_row,42,77,25,27,24729,8355,12699,lstm,0.779416,0.925506,0.220584,2.6694,2.9484,0.068026,,476194,1.8165,1.3053,17.8418,cuda
+receiver_row,42,77,25,27,24729,8355,12699,gru,0.781164,0.936074,0.218836,2.6757,2.9484,0.068026,,376098,1.4347,1.4141,17.6221,cuda
+receiver_row,42,77,25,27,24729,8355,12699,reactive,0.0,0.0,1.0,0.0112,2.9484,0.068026,0.0,0,0.0,,,cuda

@@ -1,0 +1,50 @@
+{
+  "source": "rowsplit_v3_causal O1_28 BS3 cache",
+  "tile_width_m": 20.0,
+  "guard_band_m": 5.0,
+  "seed": 2031,
+  "tile_counts": {
+    "train_validation": 75,
+    "test": 19
+  },
+  "train_validation_row_counts": {
+    "train": 102,
+    "val": 25
+  },
+  "point_counts_after_guard": {
+    "train": 32763,
+    "val": 3709,
+    "test": 7646
+  },
+  "window_counts_history10_future5_by_stride": {
+    "1": {
+      "train": 31167,
+      "val": 3331,
+      "test": 6618
+    },
+    "5": {
+      "train": 5020,
+      "val": 381,
+      "test": 528
+    },
+    "10": {
+      "train": 2054,
+      "val": 85,
+      "test": 54
+    }
+  },
+  "nearest_other_partition_distance_m": {
+    "train_validation_to_test_m": {
+      "p10_m": 8.600006103515625,
+      "median_m": 22.9000244140625,
+      "minimum_m": 5.0
+    },
+    "test_to_train_validation_m": {
+      "p10_m": 6.0,
+      "median_m": 10.0,
+      "minimum_m": 5.0
+    }
+  },
+  "window_rule": "all 10 history and 5 future sampled points must belong to the same partition",
+  "validation_rule": "row-disjoint from training; both remain at least guard_m from test points"
+}

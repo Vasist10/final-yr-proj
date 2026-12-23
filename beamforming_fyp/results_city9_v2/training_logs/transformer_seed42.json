@@ -1,0 +1,12 @@
+{
+  "arch": "transformer",
+  "seed": 42,
+  "n_params": 1070882,
+  "best_val_loss": 0.7481003801027933,
+  "top1_acc": 0.36522987484931946,
+  "top3_acc": 0.48182472586631775,
+  "misalignment_rate": 0.6347701251506805,
+  "avg_spectral_efficiency": 1.2366901636123657,
+  "avg_epoch_time_sec": 2.0497970714287868,
+  "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_42\\transformer_best.pt"
+}

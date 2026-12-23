@@ -1,0 +1,14 @@
+{
+  "model": "lstm",
+  "seed": 456,
+  "noise_std_coordinate_units": 1.0,
+  "noise_schema": 2,
+  "noise_model": "independent zero-mean Gaussian per timestep and input feature; added to normalized x,y and causal position differences, scaled from raw feature standard deviation; labels unchanged",
+  "test_fingerprint": "15837a652c6bfc6c485d018eddbe188b33626701c99c165bc99a461c54162b54",
+  "top1": 0.07898259705488621,
+  "top3": 0.21155996535160249,
+  "misalignment": 0.9210174029451138,
+  "se": 0.4501709043979645,
+  "mean_circular_beam_index_error": 3.781368611701709,
+  "median_circular_beam_index_error": 3.0
+}

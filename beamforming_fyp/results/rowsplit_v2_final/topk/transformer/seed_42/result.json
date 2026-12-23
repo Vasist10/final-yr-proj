@@ -1,0 +1,42 @@
+{
+  "fingerprint": "f42aea8b38667e877c9baf37081d06e41914aea1fd11e806f1dab81be34f10e8",
+  "topk_schema": 2,
+  "rows": [
+    {
+      "model": "transformer",
+      "k": 1,
+      "accuracy": 0.7269706276084731,
+      "se": 2.570755958557129,
+      "average_beams_searched": 1,
+      "search_reduction": 0.96875,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.8793239961485193
+    },
+    {
+      "model": "transformer",
+      "k": 3,
+      "accuracy": 0.9093629419639342,
+      "se": 2.8212697505950928,
+      "average_beams_searched": 3,
+      "search_reduction": 0.90625,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9650119386278118
+    },
+    {
+      "model": "transformer",
+      "k": 5,
+      "accuracy": 0.9763288447909284,
+      "se": 2.896502733230591,
+      "average_beams_searched": 5,
+      "search_reduction": 0.84375,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9907452902176485
+    }
+  ]
+}

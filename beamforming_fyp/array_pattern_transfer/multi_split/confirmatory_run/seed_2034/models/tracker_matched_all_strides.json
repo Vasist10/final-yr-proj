@@ -1,0 +1,302 @@
+[
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 1,
+    "period": "never",
+    "probes_per_sample": 3.577364375626601,
+    "top1_inclusion": 0.8506182466302774,
+    "se_retention": 0.9381013512611389,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 1,
+    "period": 5,
+    "probes_per_sample": 9.85418291188593,
+    "top1_inclusion": 0.9640191600757492,
+    "se_retention": 0.9932900071144104,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 1,
+    "period": 10,
+    "probes_per_sample": 6.620474546062159,
+    "top1_inclusion": 0.9461958337974825,
+    "se_retention": 0.9878480434417725,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 1,
+    "period": 20,
+    "probes_per_sample": 5.037540380973599,
+    "top1_inclusion": 0.9173443243845383,
+    "se_retention": 0.9739398956298828,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 1,
+    "period": 50,
+    "probes_per_sample": 4.0134788904979395,
+    "top1_inclusion": 0.8932828339088782,
+    "se_retention": 0.9613217711448669,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 2,
+    "period": "never",
+    "probes_per_sample": 5.78879358360254,
+    "top1_inclusion": 0.8853737328728974,
+    "se_retention": 0.95311439037323,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 2,
+    "period": 5,
+    "probes_per_sample": 11.632728082878467,
+    "top1_inclusion": 0.9798373621477108,
+    "se_retention": 0.9971392750740051,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 2,
+    "period": 10,
+    "probes_per_sample": 8.622034087111507,
+    "top1_inclusion": 0.96257101481564,
+    "se_retention": 0.9914728999137878,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 2,
+    "period": 20,
+    "probes_per_sample": 7.148267795477331,
+    "top1_inclusion": 0.936504400133675,
+    "se_retention": 0.9788169860839844,
+    "n_targets": 8977
+  },
+  {
+    "stride": 1,
+    "method": "tracker",
+    "half": 2,
+    "period": 50,
+    "probes_per_sample": 6.1948312353793025,
+    "top1_inclusion": 0.9165645538598641,
+    "se_retention": 0.9676668643951416,
+    "n_targets": 8977
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 1,
+    "period": "never",
+    "probes_per_sample": 8.214285714285714,
+    "top1_inclusion": 0.8138832997987927,
+    "se_retention": 0.9083532691001892,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 1,
+    "period": 5,
+    "probes_per_sample": 18.22132796780684,
+    "top1_inclusion": 0.9356136820925554,
+    "se_retention": 0.9757775664329529,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 1,
+    "period": 10,
+    "probes_per_sample": 12.152917505030182,
+    "top1_inclusion": 0.9134808853118712,
+    "se_retention": 0.9740585684776306,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 1,
+    "period": 20,
+    "probes_per_sample": 9.264587525150905,
+    "top1_inclusion": 0.864185110663984,
+    "se_retention": 0.9392818808555603,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 1,
+    "period": 50,
+    "probes_per_sample": 8.214285714285714,
+    "top1_inclusion": 0.8138832997987927,
+    "se_retention": 0.9083532691001892,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 2,
+    "period": "never",
+    "probes_per_sample": 12.12374245472837,
+    "top1_inclusion": 0.8571428571428571,
+    "se_retention": 0.939947247505188,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 2,
+    "period": 5,
+    "probes_per_sample": 21.440643863179073,
+    "top1_inclusion": 0.9466800804828974,
+    "se_retention": 0.9805769324302673,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 2,
+    "period": 10,
+    "probes_per_sample": 15.790744466800804,
+    "top1_inclusion": 0.9235412474849095,
+    "se_retention": 0.9780269265174866,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 2,
+    "period": 20,
+    "probes_per_sample": 13.101609657947686,
+    "top1_inclusion": 0.8993963782696177,
+    "se_retention": 0.9646168947219849,
+    "n_targets": 994
+  },
+  {
+    "stride": 5,
+    "method": "tracker",
+    "half": 2,
+    "period": 50,
+    "probes_per_sample": 12.12374245472837,
+    "top1_inclusion": 0.8571428571428571,
+    "se_retention": 0.939947247505188,
+    "n_targets": 994
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 1,
+    "period": "never",
+    "probes_per_sample": 31.864197530864196,
+    "top1_inclusion": 0.8333333333333334,
+    "se_retention": 0.9198552966117859,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 1,
+    "period": 5,
+    "probes_per_sample": 56.03086419753087,
+    "top1_inclusion": 0.9012345679012346,
+    "se_retention": 0.9579541087150574,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 1,
+    "period": 10,
+    "probes_per_sample": 38.30864197530864,
+    "top1_inclusion": 0.8950617283950617,
+    "se_retention": 0.9523974061012268,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 1,
+    "period": 20,
+    "probes_per_sample": 31.864197530864196,
+    "top1_inclusion": 0.8333333333333334,
+    "se_retention": 0.9198552966117859,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 1,
+    "period": 50,
+    "probes_per_sample": 31.864197530864196,
+    "top1_inclusion": 0.8333333333333334,
+    "se_retention": 0.9198552966117859,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 2,
+    "period": "never",
+    "probes_per_sample": 43.49382716049383,
+    "top1_inclusion": 0.8641975308641975,
+    "se_retention": 0.9465242028236389,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 2,
+    "period": 5,
+    "probes_per_sample": 65.99382716049382,
+    "top1_inclusion": 0.9012345679012346,
+    "se_retention": 0.9579541087150574,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 2,
+    "period": 10,
+    "probes_per_sample": 49.49382716049383,
+    "top1_inclusion": 0.8950617283950617,
+    "se_retention": 0.9523974061012268,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 2,
+    "period": 20,
+    "probes_per_sample": 43.49382716049383,
+    "top1_inclusion": 0.8641975308641975,
+    "se_retention": 0.9465242028236389,
+    "n_targets": 162
+  },
+  {
+    "stride": 10,
+    "method": "tracker",
+    "half": 2,
+    "period": 50,
+    "probes_per_sample": 43.49382716049383,
+    "top1_inclusion": 0.8641975308641975,
+    "se_retention": 0.9465242028236389,
+    "n_targets": 162
+  }
+]

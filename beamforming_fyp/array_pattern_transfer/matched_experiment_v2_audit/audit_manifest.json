@@ -1,0 +1,27 @@
+{
+  "source_logits": "D:\\vid-to-audio\\beamforming_fyp\\array_pattern_transfer\\matched_experiment_v2",
+  "source_windows": "D:\\vid-to-audio\\beamforming_fyp\\array_pattern_transfer\\data\\matched_windows_v2",
+  "source_cache": "D:\\vid-to-audio\\beamforming_fyp\\array_pattern_transfer\\data\\o1_28_rowsplit_v3_pilot.npz",
+  "spatial_split": "D:\\vid-to-audio\\beamforming_fyp\\array_pattern_transfer\\data\\guarded_spatial_split_20m_g5m_v2.npz",
+  "no_retraining": true,
+  "paper_drafts_edited": false,
+  "baseline_definitions": {
+    "most_frequent_training_beams": "Training-point label counts, unique sampled points only; rank by descending frequency with stable beam-index tie break.",
+    "nearest_training_exemplar_per_beam": "For each beam, distance to its nearest training-position exemplar; rank beams by ascending distance. K=1 is ordinary nearest-training-neighbor lookup."
+  },
+  "sample_counts": {
+    "1": {
+      "n_targets": 7810,
+      "unique_test_tiles": 19
+    },
+    "5": {
+      "n_targets": 1006,
+      "unique_test_tiles": 19
+    },
+    "10": {
+      "n_targets": 268,
+      "unique_test_tiles": 7
+    }
+  },
+  "integrity_checks_passed": true
+}

@@ -1,0 +1,16 @@
+stride,seed,n_targets,ranking_is_single_sorted_list,K1_to_K8_are_prefixes,true_beams_match_channel_labels,stored_inclusion_metrics_reproduced,true_beam_rank_median,true_beam_rank_p90,top8_inclusion
+1,42,7810,True,True,True,True,1.0,7.0,0.9496798975672215
+1,123,7810,True,True,True,True,1.0,7.0,0.9633802816901409
+1,456,7810,True,True,True,True,1.0,7.0,0.9702944942381562
+1,789,7810,True,True,True,True,1.0,7.0,0.9416133162612036
+1,2026,7810,True,True,True,True,1.0,7.0,0.9729833546734955
+5,42,1006,True,True,True,True,2.0,9.0,0.8906560636182903
+5,123,1006,True,True,True,True,2.0,9.0,0.8966202783300199
+5,456,1006,True,True,True,True,2.0,9.0,0.8926441351888668
+5,789,1006,True,True,True,True,2.0,9.0,0.8906560636182903
+5,2026,1006,True,True,True,True,2.0,9.0,0.8926441351888668
+10,42,268,True,True,True,True,2.0,7.0,0.9813432835820896
+10,123,268,True,True,True,True,1.0,7.0,0.9365671641791045
+10,456,268,True,True,True,True,1.0,9.0,0.8731343283582089
+10,789,268,True,True,True,True,2.0,7.0,0.9776119402985075
+10,2026,268,True,True,True,True,2.0,8.0,0.9216417910447762

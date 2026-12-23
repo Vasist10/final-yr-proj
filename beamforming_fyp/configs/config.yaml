@@ -1,0 +1,48 @@
+# Trajectory & prediction horizon
+T: 10
+N: 5
+
+# Transformer architecture
+d_model: 128
+nhead: 4
+num_layers: 3
+dim_feedforward: 256
+dropout: 0.05
+
+# LSTM / GRU
+hidden_size: 128
+
+# Antenna & codebook
+N_ant: 32
+num_beams: 32
+
+# Training
+batch_size: 256
+lr: 0.001
+weight_decay: 0.0001
+epochs: 100
+patience: 15
+seed: 42
+grad_clip: 1.0
+
+# DeepMIMO scenario
+scenario: "O1_28"
+tx_set_name: "BS3"
+tx_set_idx: 3        # TXset 3 = BS3 in O1_28
+rx_set: 0
+
+# Dataset subsampling (keeps pipeline runnable on consumer hardware)
+row_stride: 1
+min_row_length: 20
+max_users: 50000
+num_paths: 10
+train_ratio: 0.6
+val_ratio: 0.2
+
+# Channel / evaluation
+snr_db: 10.0
+cache_dir: "data/cache"
+
+# Paths
+checkpoint_dir: "checkpoints_rowsplit_v1"
+results_dir: "results_rowsplit_v1"

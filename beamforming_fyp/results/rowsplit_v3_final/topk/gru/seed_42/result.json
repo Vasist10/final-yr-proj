@@ -1,0 +1,42 @@
+{
+  "fingerprint": "4616bf8e918ec5a5b9d5eebfed080c2fa2d4f1ce5b631112c4eddb4711992204",
+  "topk_schema": 3,
+  "rows": [
+    {
+      "model": "gru",
+      "k": 1,
+      "accuracy": 0.7800771714308213,
+      "se": 2.673347234725952,
+      "average_beams_searched": 1,
+      "search_reduction": 0.96875,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9144152192692772
+    },
+    {
+      "model": "gru",
+      "k": 3,
+      "accuracy": 0.9248129773997953,
+      "se": 2.8401923179626465,
+      "average_beams_searched": 3,
+      "search_reduction": 0.90625,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9714843801287801
+    },
+    {
+      "model": "gru",
+      "k": 5,
+      "accuracy": 0.9814001102449011,
+      "se": 2.899369239807129,
+      "average_beams_searched": 5,
+      "search_reduction": 0.84375,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9917257753584015
+    }
+  ]
+}

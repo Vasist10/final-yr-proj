@@ -1,0 +1,11 @@
+{
+  "model": "lstm",
+  "seed": 2026,
+  "noise_std_m": 1.0,
+  "noise_model": "independent Gaussian on x,y,vx,vy; velocity uses m/sample",
+  "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+  "top1": 0.15278368375462634,
+  "top3": 0.35026380029923615,
+  "misalignment": 0.8472163162453736,
+  "se": 0.7710645198822021
+}

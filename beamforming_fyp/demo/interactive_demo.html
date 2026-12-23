@@ -1,0 +1,362 @@
+<!-- FYP Demo: Adaptive Beamforming via Trajectory Prediction
+Simulated demo using real experiment accuracy numbers
+Experiment 1 (O1_28 LOS): Transformer 79.5%, LSTM 81.8%, GRU 80.7%, Reactive 5.4%
+Experiment 2 (city_9_sanfrancisco NLOS): Transformer 86.3%, LSTM 86.9%, GRU 85.2%, Reactive 0.06%
+HOW TO USE:
+1. Open this file in Chrome (double-click)
+2. Click anywhere on the map to place the Base Station
+3. Click and drag to draw the user's movement path
+4. Press Play and select different models to compare
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Adaptive Beamforming — FYP Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0d1117;color:#e6edf3;font-family:'Segoe UI',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+header h1{font-size:.95rem;font-weight:700;color:#f0f6fc;}
+header p{font-size:.68rem;color:#8b949e;margin-top:1px;}
+.badge{background:#1f6feb22;border:1px solid #1f6feb;color:#79c0ff;padding:2px 10px;border-radius:99px;font-size:.68rem;font-weight:700;}
+.layout{display:flex;flex:1;overflow:hidden;}
+#mapWrap{flex:1;position:relative;background:#0d1117;cursor:crosshair;}
+canvas{display:block;width:100%;height:100%;}
+.instr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(13,17,23,.82);border:1px solid #30363d;border-radius:10px;padding:14px 22px;font-size:.9rem;color:#e6edf3;pointer-events:none;text-align:center;transition:opacity .4s;}
+.instr.hide{opacity:0;}
+.sidebar{width:300px;background:#0d1117;border-left:1px solid #21262d;display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.card{border-bottom:1px solid #21262d;padding:11px 13px;}
+.card h3{font-size:.62rem;font-weight:700;color:#484f58;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.model-tabs{display:flex;gap:3px;}
+.mtab{flex:1;padding:5px 3px;border-radius:5px;border:1.5px solid #30363d;background:transparent;color:#6e7681;font-size:.66rem;cursor:pointer;text-align:center;transition:all .13s;}
+.mtab.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);font-weight:700;}
+.mtab:hover:not(.active){border-color:#484f58;color:#c9d1d9;}
+.cmp-btn{width:100%;margin-top:7px;padding:5px;border-radius:5px;border:1px solid #30363d;background:transparent;color:#8b949e;font-size:.7rem;cursor:pointer;transition:all .13s;}
+.cmp-btn.on{background:#1f3a5f;border-color:#1f6feb;color:#79c0ff;}
+.ctrl-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.btn{padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-size:.72rem;font-weight:600;transition:all .13s;}
+.btn-p{background:#1f6feb;color:#fff;}.btn-p:hover{background:#388bfd;}
+.btn-s{background:#21262d;color:#8b949e;border:1px solid #30363d;}.btn-s:hover{background:#30363d;color:#e6edf3;}
+select{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:5px;padding:4px 6px;font-size:.7rem;}
+#stepBar{width:100%;height:3px;background:#21262d;border-radius:99px;overflow:hidden;margin-top:7px;}
+#stepFill{height:100%;background:linear-gradient(90deg,#1f6feb,#8957e5);transition:width .15s;}
+.step-lbl{font-size:.66rem;color:#484f58;margin-top:4px;}
+.beam-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.bchip{padding:2px 9px;border-radius:4px;font-size:.72rem;font-weight:700;}
+.verdict{font-size:.85rem;font-weight:700;}
+.ok{color:#3fb950;}.bad{color:#f85149;}
+.acc-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.albl{font-size:.7rem;color:#c9d1d9;flex:1;}
+.abw{flex:2;background:#21262d;border-radius:99px;height:5px;overflow:hidden;}
+.abf{height:100%;border-radius:99px;transition:width .3s;}
+.apct{font-size:.67rem;color:#8b949e;width:38px;text-align:right;}
+.acnt{font-size:.6rem;color:#484f58;width:52px;text-align:right;}
+table.rtbl{width:100%;border-collapse:collapse;font-size:.67rem;}
+.rtbl th{color:#484f58;font-weight:600;padding:3px 6px;border-bottom:1px solid #21262d;text-align:left;}
+.rtbl td{padding:3px 6px;border-bottom:1px solid #161b22;}
+.rtbl tr:last-child td{border-bottom:none;}
+.hi{color:#3fb950;font-weight:700;}.lo{color:#f85149;}
+.exp-lbl{font-size:.63rem;color:#8b949e;font-style:italic;margin-bottom:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>Adaptive Beamforming via Trajectory Prediction</h1>
+  <p>FYP Demo — Simulated using real experiment accuracy numbers | Click map to start</p></div>
+  <span class="badge">SIMULATED DEMO</span>
+</header>
+
+<div class="layout">
+  <div id="mapWrap">
+    <canvas id="c"></canvas>
+    <div class="instr" id="instr">📍 Click anywhere to place the Base Station</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card">
+      <h3>Active Model</h3>
+      <div class="model-tabs" id="modelTabs"></div>
+      <button class="cmp-btn" id="cmpBtn" onclick="toggleCompare()">◈ Compare All Models</button>
+    </div>
+
+    <div class="card">
+      <h3>Playback</h3>
+      <div class="ctrl-row">
+        <button class="btn btn-p" id="playBtn" onclick="togglePlay()">▶ Play</button>
+        <button class="btn btn-s" onclick="stepOnce()">⟩ Step</button>
+        <button class="btn btn-s" onclick="doReset()">↺ Reset</button>
+        <select id="spd"><option value="500">0.5×</option><option value="250" selected>1×</option>
+          <option value="125">2×</option><option value="50">5×</option></select>
+      </div>
+      <div id="stepBar"><div id="stepFill" style="width:0%"></div></div>
+      <div class="step-lbl" id="stepLbl">Step — / —</div>
+    </div>
+
+    <div class="card">
+      <h3>Current Prediction</h3>
+      <div class="beam-row">
+        <span style="font-size:.7rem;color:#8b949e">True beam</span>
+        <span class="bchip" id="trueChip" style="background:#1a3a2a;color:#3fb950">—</span>
+      </div>
+      <div class="beam-row">
+        <span style="font-size:.7rem;color:#8b949e">Predicted</span>
+        <span class="bchip" id="predChip" style="background:#1a2a3a;color:#79c0ff">—</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;margin-top:3px">
+        <span style="font-size:.7rem;color:#8b949e">Verdict:</span>
+        <span class="verdict" id="verdEl">—</span>
+      </div>
+      <div style="font-size:.67rem;color:#8b949e;margin-top:6px" id="seEl">SE: —</div>
+    </div>
+
+    <div class="card">
+      <h3>Running Accuracy</h3>
+      <div id="accBars"></div>
+    </div>
+
+    <div class="card" style="flex:1">
+      <h3>Experiment Results (Test Set)</h3>
+      <div class="exp-lbl">Experiment 1 — O1_28 LOS (28 GHz)</div>
+      <table class="rtbl">
+        <tr><th>Model</th><th>Top-1</th><th>Top-3</th></tr>
+        <tr><td>Transformer</td><td>79.5%</td><td>97.2%</td></tr>
+        <tr><td>LSTM</td><td class="hi">81.8%</td><td>97.4%</td></tr>
+        <tr><td>GRU</td><td>80.7%</td><td>97.2%</td></tr>
+        <tr><td>Reactive</td><td class="lo">5.4%</td><td>17.0%</td></tr>
+      </table>
+      <div class="exp-lbl" style="margin-top:10px">Experiment 2 — city_9_SF NLOS (3.5 GHz)</div>
+      <table class="rtbl">
+        <tr><th>Model</th><th>Top-1</th></tr>
+        <tr><td>Transformer</td><td>86.3%</td></tr>
+        <tr><td>LSTM</td><td class="hi">86.9%</td></tr>
+        <tr><td>GRU</td><td>85.2%</td></tr>
+        <tr><td>Reactive</td><td class="lo">0.06%</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────────
+const NUM_BEAMS = 32;
+const MODELS = {
+  transformer:{color:'#3b82f6',label:'Transformer',acc:.8629},
+  lstm:       {color:'#f59e0b',label:'LSTM',       acc:.8685},
+  gru:        {color:'#22c55e',label:'GRU',        acc:.8520},
+  reactive:   {color:'#ef4444',label:'Reactive',   acc:.0006},
+};
+const TRAIL_LEN   = 15;
+const FUTURE_DOTS = 5;
+const SE_CORRECT  = 2.93;
+
+// ── STATE ─────────────────────────────────────────────────
+let phase = 'place_bs';  // place_bs | draw_path | animate
+let BS    = null;
+let rawPath    = [];     // points while drawing
+let pathPts    = [];     // final interpolated path
+let drawing    = false;
+let step       = 0;
+let playing    = false;
+let playTimer  = null;
+let activeModel = 'transformer';
+let compareAll  = false;
+let runCorr = {}, runTot = {};
+let seed = 1;
+
+// ── CANVAS ────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const wrap   = document.getElementById('mapWrap');
+
+function resize(){
+  canvas.width  = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  drawStatic();
+  if(phase==='animate') render();
+}
+window.addEventListener('resize', resize);
+
+// ── CITY BLOCKS (seeded) ──────────────────────────────────
+let blocks = [];
+function genBlocks(){
+  blocks = [];
+  const r = lcg(99);
+  const CX = canvas.width/2, CY = canvas.height/2;
+  let attempts = 0;
+  while(blocks.length < 12 && attempts < 200){
+    attempts++;
+    const w = 60 + r()*120, h = 60 + r()*100;
+    const x = r()*canvas.width  - w/2;
+    const y = r()*canvas.height - h/2;
+    // Avoid center 200×200
+    if(x < CX+100 && x+w > CX-100 && y < CY+100 && y+h > CY-100) continue;
+    blocks.push({x,y,w,h});
+  }
+}
+
+function lcg(s){
+  let v = s;
+  return ()=>{ v=(v*1664525+1013904223)&0xffffffff; return (v>>>0)/0xffffffff; };
+}
+
+// ── BEAM MATH ─────────────────────────────────────────────
+function getBeam(ux,uy){
+  if(!BS) return 0;
+  const dx = ux - BS.x, dy = uy - BS.y;
+  const ang = Math.atan2(dy, dx);              // -π .. π, East=0
+  const norm = ((ang/(Math.PI*2))+1)%1;        // 0..1
+  return Math.floor(norm * NUM_BEAMS) % NUM_BEAMS;
+}
+
+function beamToAngleRad(b){
+  return (b / NUM_BEAMS) * 2 * Math.PI;
+}
+
+function drawCone(bx,by,beam,color,alpha){
+  const coneLen  = Math.min(canvas.width, canvas.height) * 0.45;
+  const ang      = beamToAngleRad(beam);
+  const spread   = (2*Math.PI)/NUM_BEAMS;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle   = color;
+  ctx.beginPath();
+  ctx.moveTo(bx,by);
+  // Negate: canvas Y flipped — East=right, North=up
+  ctx.arc(bx, by, coneLen, -ang - spread/2, -ang + spread/2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// ── SEEDED RANDOM per step ────────────────────────────────
+function seededRand(s){
+  let v = s*2654435761;
+  v = ((v^(v>>>16))*0x45d9f3b)&0xffffffff;
+  return (v>>>0)/0xffffffff;
+}
+
+function modelPredicts(mName, trueBeam, stepIdx){
+  const acc = MODELS[mName].acc;
+  const r   = seededRand(stepIdx * 31 + Object.keys(MODELS).indexOf(mName)*7 + seed);
+  if(r < acc) return trueBeam;
+  const noise = Math.floor(seededRand(stepIdx*13+11)*6)-3 || 1;
+  return ((trueBeam + noise) + NUM_BEAMS) % NUM_BEAMS;
+}
+
+// ── DRAWING ───────────────────────────────────────────────
+function drawStatic(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // Grid
+  ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 0.5;
+  for(let x=0;x<canvas.width; x+=50){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke(); }
+  for(let y=0;y<canvas.height;y+=50){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke(); }
+
+  // City blocks
+  blocks.forEach(b=>{
+    ctx.fillStyle   = '#161b22';
+    ctx.strokeStyle = '#21262d';
+    ctx.lineWidth   = 1;
+    ctx.fillRect(b.x,b.y,b.w,b.h);
+    ctx.strokeRect(b.x,b.y,b.w,b.h);
+  });
+}
+
+function drawBS(){
+  if(!BS) return;
+  const {x,y} = BS;
+  // Range rings
+  [240,160,80].forEach((r,i)=>{
+    ctx.save();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.globalAlpha = i===1?0.10:0.06;
+    ctx.lineWidth   = 1;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  });
+  // Triangle
+  ctx.save();
+  ctx.fillStyle = 'white'; ctx.strokeStyle='#334155'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(x,y-14); ctx.lineTo(x-9,y+6); ctx.lineTo(x+9,y+6);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#93c5fd'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('BS',x,y+19);
+  ctx.restore();
+}
+
+function drawRawPath(){
+  if(rawPath.length<2) return;
+  ctx.save();
+  ctx.setLineDash([5,5]);
+  ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(rawPath[0].x,rawPath[0].y);
+  rawPath.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+}
+
+function render(){
+  drawStatic();
+  drawBS();
+  if(!pathPts.length) return;
+
+  const s     = Math.min(step, pathPts.length-1);
+  const pos   = pathPts[s];
+  const trueB = getBeam(pos.x, pos.y);
+
+  // True beam cone (green)
+  drawCone(BS.x, BS.y, trueB, '#22c55e', 0.15);
+
+  if(compareAll){
+    Object.entries(MODELS).forEach(([mn,mc])=>{
+      const lag   = mn==='reactive' ? Math.max(0,s-3) : s;
+      const refB  = getBeam(pathPts[lag].x, pathPts[lag].y);
+      const predB = mn==='reactive' ? refB : modelPredicts(mn, trueB, s);
+      drawCone(BS.x, BS.y, predB, mc.color,
+        mn==='transformer'||mn==='lstm'?0.20:0.15);
+    });
+  } else {
+    const lag   = activeModel==='reactive' ? Math.max(0,s-3) : s;
+    const refB  = getBeam(pathPts[lag].x, pathPts[lag].y);
+    const predB = activeModel==='reactive' ? refB : modelPredicts(activeModel, trueB, s);
+    drawCone(BS.x, BS.y, predB, MODELS[activeModel].color, 0.30);
+  }
+
+  // Full path (faint)
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pathPts[0].x,pathPts[0].y);
+  pathPts.forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.restore();
+
+  // Trail
+  for(let i=Math.max(0,s-TRAIL_LEN);i<s;i++){
+    const a=(i-Math.max(0,s-TRAIL_LEN))/TRAIL_LEN;
+    const p=pathPts[i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,2+a*2,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${a*0.35})`; ctx.fill();
+  }
+
+  // Future dots
+  const mc = MODELS[activeModel];
+  for(let i=s+1;i<=Math.min(s+FUTURE_DOTS,pathPts.length-1);i++){
+    ctx.beginPath(); ctx.arc(pathPts[i].x,pathPts[i].y,3,0,Math.PI*2);
+    ctx.fillStyle=mc.color+'66'; ctx.fill();
+  }
+
+  // User dot
+  ctx.save();
+  ctx.shadowColor='white'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.arc(pos.x,pos.y,8,0,Math.PI*2);
+  ctx.fillStyle='white'; ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.beginPath(); ctx.arc(pos.x,pos.y,10,0,Math.PI*2);
+  ctx.strokeStyle=mc.color; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+
+  updateSidebar(s, trueB);
+}

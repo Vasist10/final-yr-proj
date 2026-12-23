@@ -1,0 +1,14 @@
+{
+  "model": "gru",
+  "seed": 42,
+  "noise_std_coordinate_units": 0.0,
+  "noise_schema": 2,
+  "noise_model": "independent zero-mean Gaussian per timestep and input feature; added to normalized x,y and causal position differences, scaled from raw feature standard deviation; labels unchanged",
+  "test_fingerprint": "15837a652c6bfc6c485d018eddbe188b33626701c99c165bc99a461c54162b54",
+  "top1": 0.7800771714308213,
+  "top3": 0.9248129773997953,
+  "misalignment": 0.21992282856917866,
+  "se": 2.673347234725952,
+  "mean_circular_beam_index_error": 0.7562012756909993,
+  "median_circular_beam_index_error": 0.0
+}

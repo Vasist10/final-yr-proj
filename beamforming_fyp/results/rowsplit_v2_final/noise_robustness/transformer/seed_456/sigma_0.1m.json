@@ -1,0 +1,11 @@
+{
+  "model": "transformer",
+  "seed": 456,
+  "noise_std_m": 0.1,
+  "noise_model": "independent Gaussian on x,y,vx,vy; velocity uses m/sample",
+  "test_fingerprint": "107d6c71ce20c9eb1371f2c14722ddeb28660e0952a6c6008d7fa6c641027f08",
+  "top1": 0.33709740924482245,
+  "top3": 0.6543507362784471,
+  "misalignment": 0.6629025907551775,
+  "se": 1.4573103189468384
+}

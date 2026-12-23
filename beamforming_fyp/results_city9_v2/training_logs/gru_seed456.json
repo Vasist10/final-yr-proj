@@ -1,0 +1,12 @@
+{
+  "arch": "gru",
+  "seed": 456,
+  "n_params": 376098,
+  "best_val_loss": 0.7352590362230936,
+  "top1_acc": 0.36461925506591797,
+  "top3_acc": 0.4567887783050537,
+  "misalignment_rate": 0.635380744934082,
+  "avg_spectral_efficiency": 1.225908875465393,
+  "avg_epoch_time_sec": 1.069938826530029,
+  "checkpoint": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_456\\gru_best.pt"
+}

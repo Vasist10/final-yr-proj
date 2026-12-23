@@ -1,0 +1,51 @@
+{
+  "source": "rowsplit_v3_causal O1_28 BS3 cache",
+  "tile_width_m": 40.0,
+  "guard_band_m": 5.0,
+  "seed": 2026,
+  "tile_counts": {
+    "train": 15,
+    "val": 5,
+    "test": 5
+  },
+  "point_counts_after_guard": {
+    "train": 22050,
+    "val": 8166,
+    "test": 11401
+  },
+  "window_counts_history10_future5_by_stride": {
+    "1": {
+      "train": 20552,
+      "val": 7634,
+      "test": 10799
+    },
+    "5": {
+      "train": 2978,
+      "val": 1123,
+      "test": 1695
+    },
+    "10": {
+      "train": 835,
+      "val": 350,
+      "test": 557
+    }
+  },
+  "nearest_other_partition_distance_m": {
+    "train": {
+      "p10_m": 8.0,
+      "median_m": 20.100177764892578,
+      "minimum_m": 5.0
+    },
+    "val": {
+      "p10_m": 10.100006103515625,
+      "median_m": 17.399993896484375,
+      "minimum_m": 5.134769916534424
+    },
+    "test": {
+      "p10_m": 7.20001220703125,
+      "median_m": 15.0,
+      "minimum_m": 5.0
+    }
+  },
+  "window_rule": "all 10 history and 5 future sampled points must belong to the same partition"
+}

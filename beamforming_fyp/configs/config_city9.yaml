@@ -1,0 +1,50 @@
+# config_city9.yaml — Experiment 4: city_9_sanfrancisco_3p5 (Urban NLOS)
+
+scenario: "city_9_sanfrancisco_3p5"
+tx_set_name: "BS0"        # city scenarios use BS0 not BS3
+tx_set_idx: 0
+rx_set: 0
+
+# Trajectory & prediction horizon
+T: 10
+N: 5
+
+# Transformer architecture
+d_model: 256
+nhead: 8
+num_layers: 4
+dim_feedforward: 512
+dropout: 0.1
+
+# LSTM / GRU
+hidden_size: 128
+
+# Antenna & codebook
+N_ant: 32
+num_beams: 32
+
+# Training
+batch_size: 128
+lr: 0.0005
+weight_decay: 0.0001
+epochs: 150
+patience: 20
+seed: 42
+grad_clip: 1.0
+
+# Dataset
+row_stride: 1
+min_row_length: 20
+max_trajectories: 100000
+max_users: 30000
+num_paths: 10
+train_ratio: 0.6
+val_ratio: 0.2
+
+# Channel / evaluation
+snr_db: 10.0
+
+# Paths — city9 folders only
+cache_dir: "data/cache_city9"
+checkpoint_dir: "checkpoints_city9"
+results_dir: "results_city9"

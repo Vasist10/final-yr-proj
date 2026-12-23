@@ -1,0 +1,42 @@
+{
+  "fingerprint": "943507ee2ccf3d37bbe21c93dc1ac798b206a30ba8a3df6241143c7432e984b9",
+  "topk_schema": 2,
+  "rows": [
+    {
+      "model": "lstm",
+      "k": 1,
+      "accuracy": 0.7724072761634775,
+      "se": 2.657876491546631,
+      "average_beams_searched": 1,
+      "search_reduction": 0.96875,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9091234700969973
+    },
+    {
+      "model": "lstm",
+      "k": 3,
+      "accuracy": 0.9262304118434522,
+      "se": 2.8419625759124756,
+      "average_beams_searched": 3,
+      "search_reduction": 0.90625,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9720898947399497
+    },
+    {
+      "model": "lstm",
+      "k": 5,
+      "accuracy": 0.9805024017639185,
+      "se": 2.8991024494171143,
+      "average_beams_searched": 5,
+      "search_reduction": 0.84375,
+      "windows": 12699,
+      "horizons": 5,
+      "beam_predictions": 63495,
+      "se_retention": 0.9916345200250818
+    }
+  ]
+}

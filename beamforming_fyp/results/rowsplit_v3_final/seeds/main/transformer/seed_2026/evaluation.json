@@ -1,0 +1,45 @@
+{
+  "top1": 0.7397905346877707,
+  "top3": 0.9116780848885739,
+  "misalignment": 0.2602094653122293,
+  "se": 2.589038133621216,
+  "mean_circular_beam_index_error": 0.8087565950074809,
+  "median_circular_beam_index_error": 0.0,
+  "validation_metrics": {
+    "top1": 0.7630879712746859,
+    "top3": 0.9568402154398564,
+    "misalignment": 0.23691202872531414,
+    "se": 2.6418049335479736,
+    "mean_circular_beam_index_error": 0.463506882106523,
+    "median_circular_beam_index_error": 0.0
+  },
+  "best_val": 0.8412906310775063,
+  "training_seconds": 913.5483540999921,
+  "avg_epoch_seconds": 9.135483540999921,
+  "parameter_count": 1070882,
+  "history_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\transformer\\seed_2026\\training_history.csv",
+  "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\transformer\\seed_2026\\checkpoint.pt",
+  "fingerprint": "c862611309441ddb639515427921fa337a5e2f849815b620c9079f52c031b5c6",
+  "evaluation_schema": 3,
+  "seed": 2026,
+  "model": "transformer",
+  "variant": "main",
+  "windows": 12699,
+  "horizons": 5,
+  "beam_predictions": 63495,
+  "horizon_top1": [
+    0.742814394834239,
+    0.7404520040948106,
+    0.739900779588944,
+    0.7381683597133633,
+    0.7376171352074966
+  ],
+  "horizon_top3": [
+    0.911016615481534,
+    0.9113316009134578,
+    0.9122765572092291,
+    0.9120403181352862,
+    0.9117253327033624
+  ],
+  "ece": 0.07344890295525161
+}

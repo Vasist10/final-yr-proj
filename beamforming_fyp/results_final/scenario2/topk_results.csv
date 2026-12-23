@@ -1,0 +1,13 @@
+Model,Strategy,Top-1 Accuracy (%),Spectral Efficiency (b/s/Hz),Avg Beams Searched,Search Reduction (%)
+Transformer,Reactive (full 32),100.0,0.5343,32.0,0.0
+Transformer,ML Top-1,86.297,0.5059,1.0,96.88
+Transformer,Top-K restricted (K=3),71.122,0.6875,3.0,90.62
+Transformer,Hybrid gated (K=3),87.129,0.5783,3.43,89.29
+LSTM,Reactive (full 32),100.0,0.5343,32.0,0.0
+LSTM,ML Top-1,86.851,0.498,1.0,96.88
+LSTM,Top-K restricted (K=3),71.512,0.6837,3.0,90.62
+LSTM,Hybrid gated (K=3),88.144,0.5776,3.57,88.85
+GRU,Reactive (full 32),100.0,0.5343,32.0,0.0
+GRU,ML Top-1,85.203,0.491,1.0,96.88
+GRU,Top-K restricted (K=3),71.987,0.6684,3.0,90.62
+GRU,Hybrid gated (K=3),87.661,0.5762,4.19,86.92

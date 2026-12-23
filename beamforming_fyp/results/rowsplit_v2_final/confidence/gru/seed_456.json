@@ -1,0 +1,17 @@
+{
+  "model": "gru",
+  "seed": 456,
+  "fingerprint": "720507bee209d2f10891cadf614f7f1fc9b191f87a30c681422d5893b46e70af",
+  "threshold": 0.9630858898162842,
+  "validation_target_accepted_accuracy": 0.95,
+  "validation_accepted": 0.0034949132256134052,
+  "validation_accepted_accuracy": 0.952054794520548,
+  "test_accepted_percentage": 2.187573824710607,
+  "test_fallback_percentage": 97.81242617528939,
+  "test_accepted_accuracy": 0.8192944564434845,
+  "hybrid_accuracy_with_exhaustive_fallback": 0.9960469328293566,
+  "hybrid_se": 2.91780686378479,
+  "average_beams_searched": 31.321852114339713,
+  "search_reduction": 0.02119212142688398,
+  "fallback_definition": "exhaustive search on the same test channel"
+}

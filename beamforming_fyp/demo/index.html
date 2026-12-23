@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive Beamforming — FYP Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+/* ── RESET & BASE ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg0:   #070b14;
+  --bg1:   #0c1220;
+  --bg2:   #111827;
+  --bg3:   #1a2235;
+  --bg4:   #1e293b;
+  --bord:  #1f2d44;
+  --bord2: #263347;
+  --text0: #f0f6ff;
+  --text1: #cbd5e1;
+  --text2: #8b96a8;
+  --text3: #4b5a6e;
+  --blue:  #3b82f6;
+  --blue2: #60a5fa;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red:   #ef4444;
+  --purple:#8b5cf6;
+  --cyan:  #06b6d4;
+  --tf:    #3b82f6;
+  --lstm:  #f59e0b;
+  --gru:   #22c55e;
+  --react: #ef4444;
+  --font:  'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono:  'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg0); color: var(--text0); font-family: var(--font); font-size: 13px; display: flex; flex-direction: column; }
+
+/* ── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--bord2); border-radius: 99px; }
+
+/* ── HEADER ──────────────────────────────────────────────── */
+#header {
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #090e1a 0%, #0d1526 100%);
+  border-bottom: 1px solid var(--bord);
+  padding: 0 20px;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  z-index: 100;
+}
+.hdr-left { display: flex; align-items: center; gap: 14px; }
+.hdr-logo {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.hdr-title { font-size: 0.95rem; font-weight: 700; color: var(--text0); letter-spacing: .01em; }
+.hdr-sub   { font-size: 0.67rem; color: var(--text3); margin-top: 1px; }
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.badge {
+  padding: 3px 10px; border-radius: 99px; font-size: 0.65rem;
+  font-weight: 700; letter-spacing: .04em;
+}
+.badge-live  { background: #14532d44; color: #4ade80; border: 1px solid #166534; }
+.badge-scen  { background: #1e3a5f55; color: var(--blue2); border: 1px solid #2563eb55; cursor: pointer; transition: all .15s; }
+.badge-scen:hover, .badge-scen.active { background: #2563eb33; border-color: var(--blue); }
+
+/* ── SCENARIO SWITCHER ───────────────────────────────────── */
+#scen-bar {
+  flex-shrink: 0;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--bord);
+  padding: 6px 20px;
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap;
+}
+.scen-btn {
+  padding: 5px 14px; border-radius: 6px; border: 1.5px solid var(--bord2);
+  background: transparent; color: var(--text2); font-size: 0.72rem;
+  cursor: pointer; transition: all .15s; font-family: var(--font);
+}
+.scen-btn:hover  { border-color: var(--blue); color: var(--text1); }
+.scen-btn.active { border-color: var(--blue); background: #1d3a6333; color: var(--blue2); font-weight: 700; }
+.scen-meta { font-size: 0.67rem; color: var(--text3); margin-left: 6px; }
+
+/* ── BODY LAYOUT ─────────────────────────────────────────── */
+#body { flex: 1; display: flex; overflow: hidden; }
+
+/* ── LEFT PANEL: TRAJECTORY LIST ─────────────────────────── */
+#left-panel {
+  width: 188px; flex-shrink: 0;
+  background: var(--bg1);
+  border-right: 1px solid var(--bord);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.panel-hdr {
+  padding: 10px 12px 6px;
+  font-size: 0.6rem; font-weight: 700;
+  color: var(--text3); text-transform: uppercase; letter-spacing: .08em;
+  border-bottom: 1px solid var(--bord);
+  flex-shrink: 0;
+}
+#traj-list { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.traj-card {
+  padding: 8px 10px; border-radius: 7px;
+  border: 1.5px solid var(--bord);
+  background: var(--bg2);
+  cursor: pointer; transition: all .13s;
+}
+.traj-card:hover  { border-color: var(--bord2); background: var(--bg3); }
+.traj-card.active { border-color: var(--blue); background: #1a304d44; }
+.tc-id    { font-size: 0.7rem; font-weight: 700; color: var(--text0); }
+.tc-cat   { font-size: 0.62rem; color: var(--blue2); margin-top: 1px; }
+.tc-info  { font-size: 0.6rem; color: var(--text3); margin-top: 3px; }
+.tc-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+/* ── CENTER: MAP ─────────────────────────────────────────── */
+#map-wrap {
+  flex: 1; position: relative;
+  background: var(--bg0);
+  overflow: hidden;
+}
+#map-canvas { display: block; width: 100%; height: 100%; }
+
+/* Loading overlay */
+#load-overlay {
+  position: absolute; inset: 0;
+  background: rgba(7,11,20,.88);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  z-index: 50;
+}
+#load-overlay.hidden { display: none; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--bord2);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#load-msg { font-size: 0.82rem; color: var(--text2); }
+
+/* Map HUD */
+#map-hud {
+  position: absolute; bottom: 12px; left: 12px;
+  background: rgba(7,11,20,.82);
+  border: 1px solid var(--bord2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.68rem;
+  color: var(--text2);
+  pointer-events: none;
+  min-width: 160px;
+}
+.hud-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.hud-row:last-child { margin-bottom: 0; }
+.hud-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.hud-label  { flex: 1; color: var(--text1); }
+.hud-beam   { color: var(--text0); font-weight: 700; font-family: var(--mono); font-size: 0.7rem; }
+
+/* Confidence bar on map */
+#conf-hud {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  background: rgba(7,11,20,.82);
+  border: 1px solid var(--bord2);
+  border-radius: 99px;
+  padding: 5px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.68rem; color: var(--text2);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.conf-label { color: var(--text2); }
+.conf-bar-wrap { width: 90px; height: 5px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.conf-bar-fill { height: 100%; border-radius: 99px; transition: width .2s, background .2s; }
+.conf-val { font-weight: 700; font-family: var(--mono); }
+
+/* Step bar at top of map */
+#step-bar-wrap {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: transparent;
+}
+#step-bar-fill { height: 100%; background: linear-gradient(90deg,var(--blue),var(--purple)); transition: width .15s; width: 0%; }
+
+/* ── RIGHT PANEL: CONTROLS + CHARTS ─────────────────────── */
+#right-panel {
+  width: 340px; flex-shrink: 0;
+  background: var(--bg1);
+  border-left: 1px solid var(--bord);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+
+/* ── TABS ────────────────────────────────────────────────── */
+#tabs {
+  display: flex; border-bottom: 1px solid var(--bord);
+  flex-shrink: 0;
+  background: var(--bg1);
+  position: sticky; top: 0; z-index: 10;
+}
+.tab-btn {
+  flex: 1; padding: 9px 4px;
+  background: transparent; border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text3); font-size: 0.67rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  cursor: pointer; transition: all .13s;
+  font-family: var(--font);
+}
+.tab-btn:hover  { color: var(--text1); }
+.tab-btn.active { color: var(--blue2); border-bottom-color: var(--blue); }
+
+/* Tab panels */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── CARDS ────────────────────────────────────────────────── */
+.card {
+  border-bottom: 1px solid var(--bord);
+  padding: 12px 14px;
+}
+.card-title {
+  font-size: 0.6rem; font-weight: 700;
+  color: var(--text3); text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 9px;
+}
+
+/* ── MODEL TABS ──────────────────────────────────────────── */
+.model-tabs { display: flex; gap: 3px; }
+.mtab {
+  flex: 1; padding: 5px 4px;
+  border-radius: 5px; border: 1.5px solid var(--bord2);
+  background: transparent; color: var(--text3);
+  font-size: 0.65rem; cursor: pointer; text-align: center;
+  transition: all .13s; font-family: var(--font);
+}
+.mtab:hover:not(.active)  { border-color: #374a62; color: var(--text1); }
+.mtab.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); font-weight: 700; }
+.mtab-sep { width: 1px; background: var(--bord); flex-shrink: 0; }
+
+/* ── CONTROLS ────────────────────────────────────────────── */
+.ctrl-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn {
+  padding: 6px 13px; border-radius: 6px; border: none;
+  cursor: pointer; font-size: 0.72rem; font-weight: 600;
+  transition: all .13s; font-family: var(--font);
+}
+.btn-play   { background: var(--blue); color: #fff; }
+.btn-play:hover { background: #2563eb; }
+.btn-sec    { background: var(--bg4); color: var(--text2); border: 1px solid var(--bord2); }
+.btn-sec:hover  { background: var(--bg3); color: var(--text0); }
+.btn-cmp    { background: #2d1b69; color: #c4b5fd; border: 1px solid #5b21b6; }
+.btn-cmp.on { background: #3b1e8c; color: #ddd6fe; border-color: var(--purple); }
+select {
+  background: var(--bg4); border: 1px solid var(--bord2); color: var(--text1);
+  border-radius: 5px; padding: 5px 7px; font-size: 0.7rem;
+  font-family: var(--font); cursor: pointer;
+}
+
+/* ── STEP BAR ────────────────────────────────────────────── */
+.step-bar-wrap { width: 100%; height: 3px; background: var(--bg4); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.step-bar-fill { height: 100%; background: linear-gradient(90deg,var(--blue),var(--purple)); transition: width .12s; }
+.step-lbl { font-size: 0.62rem; color: var(--text3); margin-top: 4px; }
+
+/* ── PREDICTION PANEL ────────────────────────────────────── */
+.pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pred-box {
+  background: var(--bg2); border: 1px solid var(--bord);
+  border-radius: 7px; padding: 8px 10px;
+}
+.pred-box-label { font-size: 0.58rem; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+.pred-box-val { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); margin-top: 2px; color: var(--text0); }
+.pred-box-sub { font-size: 0.6rem; margin-top: 1px; }
+.pred-verdict {
+  margin-top: 7px; padding: 6px 10px;
+  border-radius: 6px; display: flex; align-items: center; gap: 8px;
+  font-size: 0.78rem; font-weight: 700;
+}
+.verdict-ok   { background: #14532d33; border: 1px solid #166534; color: #4ade80; }
+.verdict-bad  { background: #450a0a33; border: 1px solid #7f1d1d; color: #f87171; }
+.conf-inline { font-size: 0.65rem; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+.conf-inline-bar { flex: 1; height: 4px; background: var(--bg4); border-radius: 99px; overflow: hidden; }
+.conf-inline-fill { height: 100%; border-radius: 99px; }
+
+/* ── ACCURACY BARS ───────────────────────────────────────── */
+.acc-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.acc-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.acc-label { font-size: 0.7rem; color: var(--text1); flex: 1; }
+.acc-bw   { flex: 2; background: var(--bg4); border-radius: 99px; height: 6px; overflow: hidden; }
+.acc-bf   { height: 100%; border-radius: 99px; transition: width .3s; }
+.acc-pct  { font-size: 0.68rem; color: var(--text2); width: 36px; text-align: right; font-family: var(--mono); }
+
+/* ── MINI CHART ──────────────────────────────────────────── */
+.chart-wrap { position: relative; }
+
+/* ── RESULTS TAB TABLES ──────────────────────────────────── */
+.rtbl { width: 100%; border-collapse: collapse; font-size: 0.68rem; }
+.rtbl th { color: var(--text3); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--bord); text-align: left; }
+.rtbl td { padding: 4px 6px; border-bottom: 1px solid var(--bg2); }
+.rtbl tr:last-child td { border-bottom: none; }
+.rtbl tr:hover td { background: var(--bg2); }
+.hi { color: var(--green); font-weight: 700; }
+.lo { color: var(--red); }
+.mdl-pill {
+  display: inline-block; padding: 1px 7px; border-radius: 99px;
+  font-size: 0.6rem; font-weight: 700;
+}
+.pill-tf   { background: #1d3a6333; color: var(--blue2);  border: 1px solid #1d4ed866; }
+.pill-lstm { background: #45301033; color: var(--amber);  border: 1px solid #78350f66; }
+.pill-gru  { background: #14532d33; color: var(--green);  border: 1px solid #15803d66; }
+.pill-re   { background: #450a0a33; color: var(--red);    border: 1px solid #7f1d1d66; }
+
+/* Section headers in results tab */
+.sec-hdr {
+  font-size: 0.58rem; font-weight: 700; color: var(--blue2);
+  text-transform: uppercase; letter-spacing: .1em;
+  padding: 10px 14px 4px;
+  border-top: 1px solid var(--bord);
+}
+.sec-hdr:first-of-type { border-top: none; }
+
+/* Stat grid */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat-box {
+  background: var(--bg2); border: 1px solid var(--bord);
+  border-radius: 7px; padding: 8px 10px;
+}
+.stat-label { font-size: 0.58rem; color: var(--text3); }
+.stat-val   { font-size: 1.1rem; font-weight: 700; font-family: var(--mono); color: var(--text0); margin-top: 1px; }
+.stat-sub   { font-size: 0.58rem; color: var(--text3); }
+
+/* ── GLOW EFFECTS ────────────────────────────────────────── */
+.glow-blue   { box-shadow: 0 0 0 1px #3b82f622, 0 4px 20px #3b82f611; }
+.glow-green  { box-shadow: 0 0 0 1px #22c55e22, 0 4px 20px #22c55e11; }
+.glow-amber  { box-shadow: 0 0 0 1px #f59e0b22, 0 4px 20px #f59e0b11; }
+
+/* ── TOOLTIP ────────────────────────────────────────────── */
+.tooltip-trigger { position: relative; cursor: help; }
+.tooltip-trigger::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg4); border: 1px solid var(--bord2);
+  color: var(--text1); font-size: 0.62rem;
+  padding: 4px 8px; border-radius: 5px;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .15s;
+  z-index: 999;
+}
+.tooltip-trigger:hover::after { opacity: 1; }
+
+/* ── RESPONSIVE (wide screens) ───────────────────────────── */
+@media (max-width: 1100px) {
+  #left-panel { width: 160px; }
+  #right-panel { width: 300px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════════════════ -->
+<div id="header">
+  <div class="hdr-left">
+    <div class="hdr-logo">📡</div>
+    <div>
+      <div class="hdr-title">Adaptive Beamforming via Trajectory Prediction</div>
+      <div class="hdr-sub">Final Year Project · DeepMIMO · 32-Beam DFT Codebook · Real Model Inference</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="badge badge-live">⚡ LIVE INFERENCE</span>
+    <span id="device-badge" class="badge" style="background:#1a1a2e;color:var(--text3);border:1px solid var(--bord)">CPU</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SCENARIO BAR ═════════════════════════════ -->
+<div id="scen-bar">
+  <span style="font-size:0.65rem;color:var(--text3);flex-shrink:0">Scenario:</span>
+  <button class="scen-btn active" data-sid="o1_28">O1_28 — 28 GHz LOS</button>
+  <button class="scen-btn"        data-sid="city9">City_9 SF — 3.5 GHz NLOS</button>
+  <span class="scen-meta" id="scen-meta">DeepMIMO O1_28 · BS3 · 32-antenna ULA</span>
+</div>
+
+<!-- ═══════════════════════ BODY ══════════════════════════════════════ -->
+<div id="body">
+
+  <!-- LEFT: TRAJECTORY LIST -->
+  <div id="left-panel">
+    <div class="panel-hdr">Test Trajectories</div>
+    <div id="traj-list">
+      <div style="padding:20px 10px;font-size:0.68rem;color:var(--text3);text-align:center">Loading…</div>
+    </div>
+  </div>
+
+  <!-- CENTER: MAP -->
+  <div id="map-wrap">
+    <div id="step-bar-wrap"><div id="step-bar-fill"></div></div>
+    <canvas id="map-canvas"></canvas>
+    <div id="conf-hud">
+      <span class="conf-label">Confidence</span>
+      <div class="conf-bar-wrap"><div class="conf-bar-fill" id="conf-bar-fill" style="width:0%"></div></div>
+      <span class="conf-val" id="conf-val">—</span>
+    </div>
+    <div id="map-hud">
+      <div class="hud-row">
+        <div class="hud-swatch" style="background:#22c55e"></div>
+        <div class="hud-label">True beam</div>
+        <div class="hud-beam" id="hud-true">—</div>
+      </div>
+      <div class="hud-row">
+        <div class="hud-swatch" id="hud-model-swatch" style="background:var(--blue)"></div>
+        <div class="hud-label" id="hud-model-label">Transformer</div>
+        <div class="hud-beam" id="hud-pred">—</div>
+      </div>
+      <div class="hud-row" style="margin-top:5px;border-top:1px solid var(--bord);padding-top:5px">
+        <div class="hud-label" style="color:var(--text3)">Step</div>
+        <div class="hud-beam" id="hud-step" style="color:var(--text2);font-size:0.62rem">—</div>
+      </div>
+    </div>
+    <div id="load-overlay">
+      <div class="spinner"></div>
+      <div id="load-msg">Connecting to backend…</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: PANEL -->
+  <div id="right-panel">
+
+    <!-- TABS -->
+    <div id="tabs">
+      <button class="tab-btn active" data-tab="live">Live</button>
+      <button class="tab-btn"        data-tab="results">Results</button>
+      <button class="tab-btn"        data-tab="confidence">Confidence</button>
+      <button class="tab-btn"        data-tab="topk">Top-K</button>
+      <button class="tab-btn"        data-tab="horizon">Horizon</button>
+    </div>
+
+    <!-- ─── TAB: LIVE ────────────────────────────────────────────── -->
+    <div class="tab-panel active" id="tab-live">
+
+      <!-- Model selector -->
+      <div class="card">
+        <div class="card-title">Active Model</div>
+        <div class="model-tabs" id="model-tabs"></div>
+        <button class="btn btn-cmp" id="cmp-btn" style="margin-top:8px;width:100%" onclick="toggleCompare()">
+          ◈ Compare All Models
+        </button>
+      </div>
+
+      <!-- Playback -->
+      <div class="card">
+        <div class="card-title">Playback</div>
+        <div class="ctrl-row">
+          <button class="btn btn-play" id="play-btn" onclick="togglePlay()">▶ Play</button>
+          <button class="btn btn-sec"  onclick="stepOnce()">⟩ Step</button>
+          <button class="btn btn-sec"  onclick="resetStep()">↺ Reset</button>
+          <select id="speed-sel">
+            <option value="600">0.5×</option>
+            <option value="300" selected>1×</option>
+            <option value="150">2×</option>
+            <option value="60">5×</option>
+          </select>
+        </div>
+        <div class="step-bar-wrap"><div class="step-bar-fill" id="side-step-fill"></div></div>
+        <div class="step-lbl" id="side-step-lbl">Step — / —</div>
+      </div>
+
+      <!-- Current prediction -->
+      <div class="card">
+        <div class="card-title">Current Prediction</div>
+        <div class="pred-grid">
+          <div class="pred-box">
+            <div class="pred-box-label">True Beam</div>
+            <div class="pred-box-val" id="pred-true" style="color:var(--green)">—</div>
+            <div class="pred-box-sub" style="color:var(--text3)">Ground truth</div>
+          </div>
+          <div class="pred-box">
+            <div class="pred-box-label">Predicted</div>
+            <div class="pred-box-val" id="pred-pred">—</div>
+            <div class="pred-box-sub" id="pred-model-lbl" style="color:var(--text3)">—</div>
+          </div>
+        </div>
+        <div class="pred-verdict verdict-ok hidden" id="verdict-box">
+          <span id="verdict-icon">✓</span>
+          <span id="verdict-text">Correct prediction</span>
+        </div>
+        <div class="conf-inline">
+          <span style="color:var(--text3)">Confidence</span>
+          <div class="conf-inline-bar"><div class="conf-inline-fill" id="conf-inline-fill" style="width:0%"></div></div>
+          <span style="font-family:var(--mono);font-size:0.65rem;color:var(--text2)" id="conf-inline-val">—</span>
+        </div>
+      </div>
+
+      <!-- Running accuracy -->
+      <div class="card">
+        <div class="card-title">Running Accuracy</div>
+        <div id="acc-bars"></div>
+      </div>
+
+      <!-- Mini accuracy chart -->
+      <div class="card">
+        <div class="card-title">Accuracy History</div>
+        <div class="chart-wrap" style="height:100px">
+          <canvas id="acc-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Beam index chart -->
+      <div class="card">
+        <div class="card-title">Beam Index — Last 20 Steps</div>
+        <div class="chart-wrap" style="height:100px">
+          <canvas id="beam-chart"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /tab-live -->
+
+    <!-- ─── TAB: RESULTS ─────────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-results">
+      <div class="sec-hdr">Model Comparison (Test Set)</div>
+      <div class="card" style="border-top:none">
+        <div id="results-table-wrap">
+          <div style="color:var(--text3);font-size:0.7rem;padding:8px 0">Loading…</div>
+        </div>
+      </div>
+      <div class="sec-hdr">Accuracy Overview</div>
+      <div class="card" style="border-top:none">
+        <div class="stat-grid" id="results-stat-grid">
+          <div class="stat-box"><div class="stat-label">Best Top-1</div><div class="stat-val" id="st-best-top1">—</div><div class="stat-sub" id="st-best-model">—</div></div>
+          <div class="stat-box"><div class="stat-label">Best Top-3</div><div class="stat-val" id="st-best-top3">—</div><div class="stat-sub" id="st-best-top3-m">—</div></div>
+          <div class="stat-box"><div class="stat-label">Reactive Top-1</div><div class="stat-val lo" id="st-react">—</div><div class="stat-sub">Baseline</div></div>
+          <div class="stat-box"><div class="stat-label">ML Gain vs Reactive</div><div class="stat-val hi" id="st-gain">—</div><div class="stat-sub">percentage points</div></div>
+        </div>
+      </div>
+      <div class="sec-hdr">Bar Chart — Top-1 Accuracy</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:130px">
+          <canvas id="results-bar-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr">Spectral Efficiency</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:110px">
+          <canvas id="se-bar-chart"></canvas>
+        </div>
+      </div>
+    </div><!-- /tab-results -->
+
+    <!-- ─── TAB: CONFIDENCE ──────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-confidence">
+      <div class="sec-hdr">Confidence-Gated Switching</div>
+      <div class="card" style="border-top:none;font-size:0.67rem;color:var(--text2);line-height:1.55">
+        At each step the model's max softmax score is compared to threshold τ.
+        If score ≥ τ → accept ML prediction (1 beam evaluated).
+        If score &lt; τ → fall back to full reactive search (32 beams).
+        Higher τ = fewer acceptances, higher proactive accuracy, more fallbacks.
+      </div>
+      <div class="sec-hdr">Overall Accuracy vs Threshold</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:150px">
+          <canvas id="conf-acc-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr">Accepted % vs Fallback %</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:150px">
+          <canvas id="conf-fb-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr">Data Table — LSTM (τ sweep)</div>
+      <div class="card" style="border-top:none">
+        <div id="conf-table-wrap" style="overflow-x:auto"></div>
+      </div>
+    </div><!-- /tab-confidence -->
+
+    <!-- ─── TAB: TOP-K ───────────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-topk">
+      <div class="sec-hdr">Top-K / Hybrid Beam Search</div>
+      <div class="card" style="border-top:none;font-size:0.67rem;color:var(--text2);line-height:1.55">
+        Instead of evaluating all 32 beams, Top-K search evaluates only the K highest-probability
+        beams from the model's softmax output. This reduces the number of pilot transmissions
+        required per decision — not the neural network's internal computation.
+      </div>
+      <div class="sec-hdr">Top-1 Accuracy by Strategy</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:150px">
+          <canvas id="topk-acc-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr">Search Reduction & Beams Evaluated</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:150px">
+          <canvas id="topk-search-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr">Spectral Efficiency by Strategy</div>
+      <div class="card" style="border-top:none">
+        <div class="chart-wrap" style="height:130px">
+          <canvas id="topk-se-chart"></canvas>
+        </div>
+      </div>
+    </div><!-- /tab-topk -->
+
+    <!-- ─── TAB: HORIZON ─────────────────────────────────────────── -->
+    <div class="tab-panel" id="tab-horizon">
+      <div class="sec-hdr">Prediction Horizon (Steps 1–5)</div>
+      <div class="card" style="border-top:none;font-size:0.67rem;color:var(--text2);line-height:1.55">
+        Models predict N=5 future beam indices from T=10 past positions.
+        This chart shows top-1 accuracy at each future step (1 = nearest, 5 = furthest).
+      </div>
+      <div id="horizon-unavail" class="card" style="border-top:none;font-size:0.68rem;color:var(--amber);display:none">
+        ⚠ Horizon evaluation not available for this scenario.
+      </div>
+      <div class="card" style="border-top:none" id="horizon-chart-card">
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="horizon-chart"></canvas>
+        </div>
+      </div>
+      <div class="sec-hdr" id="horizon-tbl-hdr">Data Table</div>
+      <div class="card" style="border-top:none" id="horizon-tbl-card">
+        <div id="horizon-table-wrap"></div>
+      </div>
+    </div><!-- /tab-horizon -->
+
+  </div><!-- /right-panel -->
+</div><!-- /body -->
+
+<!-- ═══════════════════════ JAVASCRIPT ════════════════════════════════ -->
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────────────
+const NUM_BEAMS  = 32;
+const TRAIL_LEN  = 18;
+const MODEL_CFG  = {
+  transformer: { color: '#3b82f6', label: 'Transformer', pill: 'pill-tf' },
+  lstm:        { color: '#f59e0b', label: 'LSTM',        pill: 'pill-lstm' },
+  gru:         { color: '#22c55e', label: 'GRU',         pill: 'pill-gru' },
+  reactive:    { color: '#ef4444', label: 'Reactive',    pill: 'pill-re', dashed: true },
+};
+const CHART_DEF = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  animation: { duration: 200 },
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let activeSid   = 'o1_28';
+let activeModel = 'transformer';
+let compareAll  = false;
+let curTraj     = null;
+let step        = 0;
+let playing     = false;
+let playTimer   = null;
+let runCorr     = {}, runTot = {};
+let accHistory  = { transformer: [], lstm: [], gru: [], reactive: [] };
+const HIST      = 20;
+let beamHistory = { true: Array(HIST).fill(null), transformer: Array(HIST).fill(null), lstm: Array(HIST).fill(null), gru: Array(HIST).fill(null), reactive: Array(HIST).fill(null) };
+
+// ── CANVAS ────────────────────────────────────────────────────────────
+const canvas  = document.getElementById('map-canvas');
+const ctx     = canvas.getContext('2d');
+const mapWrap = document.getElementById('map-wrap');
+
+function resizeCanvas() {
+  canvas.width  = mapWrap.clientWidth;
+  canvas.height = mapWrap.clientHeight;
+  if (curTraj) render();
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ── COORDINATE HELPERS ────────────────────────────────────────────────
+let bounds = null;
+function computeBounds(traj) {
+  const xs = [...traj.positions.map(p=>p[0]), traj.bs_position[0]];
+  const ys = [...traj.positions.map(p=>p[1]), traj.bs_position[1]];
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const px = Math.max((xMax-xMin)*0.18, 20);
+  const py = Math.max((yMax-yMin)*0.18, 20);
+  return { xMin:xMin-px, xMax:xMax+px, yMin:yMin-py, yMax:yMax+py };
+}
+function w2c(wx, wy, b) {
+  const PAD = 44;
+  const cx = PAD + (wx - b.xMin) / (b.xMax - b.xMin) * (canvas.width  - 2*PAD);
+  const cy = canvas.height - PAD - (wy - b.yMin) / (b.yMax - b.yMin) * (canvas.height - 2*PAD);
+  return [cx, cy];
+}
+
+// ── BEAM CONE ─────────────────────────────────────────────────────────
+function drawCone(bsCx, bsCy, beamIdx, color, alpha) {
+  const ang      = (beamIdx / NUM_BEAMS) * 2 * Math.PI;
+  const half     = Math.PI / NUM_BEAMS;
+  const r        = Math.min(canvas.width, canvas.height) * 0.32;
+  const grd      = ctx.createRadialGradient(bsCx, bsCy, 0, bsCx, bsCy, r);
+  grd.addColorStop(0,   color + Math.round(alpha * 255 * 1.6).toString(16).padStart(2,'0'));
+  grd.addColorStop(0.6, color + Math.round(alpha * 255 * 0.7).toString(16).padStart(2,'0'));
+  grd.addColorStop(1,   color + '00');
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle   = grd;
+  ctx.beginPath();
+  ctx.moveTo(bsCx, bsCy);
+  ctx.arc(bsCx, bsCy, r, -ang - half, -ang + half);
+  ctx.closePath();
+  ctx.fill();
+  // Outline edges
+  ctx.globalAlpha = alpha * 0.7;
+  ctx.strokeStyle = color;
+  ctx.lineWidth   = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ── MAIN RENDER ───────────────────────────────────────────────────────
+function render() {
+  if (!curTraj || !bounds) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = '#070b14';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(31,45,68,0.6)'; ctx.lineWidth = 0.5;
+  const gx = canvas.width / 14, gy = canvas.height / 10;
+  for (let x = 0; x < canvas.width;  x += gx) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+  for (let y = 0; y < canvas.height; y += gy) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y);  ctx.stroke(); }
+
+  const [bsCx, bsCy] = w2c(curTraj.bs_position[0], curTraj.bs_position[1], bounds);
+  const s = Math.min(step, curTraj.positions.length - 1);
+  const trueB = curTraj.true_beams[s];
+
+  // True beam cone (green, always)
+  drawCone(bsCx, bsCy, trueB, '#22c55e', 0.13);
+
+  // Model cone(s)
+  if (compareAll) {
+    for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+      if (!curTraj.predictions[mn]) continue;
+      drawCone(bsCx, bsCy, curTraj.predictions[mn][s], mc.color, 0.18);
+    }
+  } else {
+    const predB = curTraj.predictions[activeModel]?.[s] ?? trueB;
+    drawCone(bsCx, bsCy, predB, MODEL_CFG[activeModel].color, 0.30);
+  }
+
+  // All-path dots (very faint)
+  for (let i = 0; i < curTraj.positions.length; i++) {
+    const [px, py] = w2c(curTraj.positions[i][0], curTraj.positions[i][1], bounds);
+    ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(75,90,110,0.12)'; ctx.fill();
+  }
+
+  // Trail
+  for (let i = Math.max(0, s - TRAIL_LEN); i < s; i++) {
+    const t  = (i - Math.max(0, s - TRAIL_LEN)) / TRAIL_LEN;
+    const [x1,y1] = w2c(curTraj.positions[i][0],   curTraj.positions[i][1],   bounds);
+    const [x2,y2] = w2c(curTraj.positions[i+1][0], curTraj.positions[i+1][1], bounds);
+    ctx.strokeStyle = `rgba(148,163,184,${t * 0.55})`;
+    ctx.lineWidth   = 1 + t * 1.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  // Future dots (active model)
+  if (!compareAll) {
+    const mc = MODEL_CFG[activeModel];
+    for (let i = s + 1; i <= Math.min(s + 5, curTraj.positions.length - 1); i++) {
+      const fade = 1 - (i - s) / 6;
+      const [fx, fy] = w2c(curTraj.positions[i][0], curTraj.positions[i][1], bounds);
+      ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI*2);
+      ctx.fillStyle = mc.color + Math.round(fade * 128).toString(16).padStart(2,'0');
+      ctx.fill();
+    }
+  }
+
+  // Current user dot
+  const [ux, uy] = w2c(curTraj.positions[s][0], curTraj.positions[s][1], bounds);
+  // Glow ring
+  const grd2 = ctx.createRadialGradient(ux, uy, 0, ux, uy, 18);
+  grd2.addColorStop(0, 'rgba(255,255,255,0.18)');
+  grd2.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grd2;
+  ctx.beginPath(); ctx.arc(ux, uy, 18, 0, Math.PI*2); ctx.fill();
+  // Outer ring (active model colour)
+  ctx.beginPath(); ctx.arc(ux, uy, 10, 0, Math.PI*2);
+  ctx.strokeStyle = MODEL_CFG[activeModel].color; ctx.lineWidth = 2; ctx.stroke();
+  // White centre
+  ctx.beginPath(); ctx.arc(ux, uy, 6, 0, Math.PI*2);
+  ctx.fillStyle = 'white'; ctx.fill();
+
+  // BS tower
+  drawBS(bsCx, bsCy);
+
+  // Step progress bar
+  document.getElementById('step-bar-fill').style.width = `${100 * (s+1) / curTraj.positions.length}%`;
+}
+
+function drawBS(cx, cy) {
+  // Glow
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+  g.addColorStop(0, 'rgba(59,130,246,0.18)');
+  g.addColorStop(1, 'rgba(59,130,246,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI*2); ctx.fill();
+  // Triangle
+  ctx.save();
+  ctx.fillStyle = '#f0f6ff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 13); ctx.lineTo(cx - 8, cy + 6); ctx.lineTo(cx + 8, cy + 6);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('BS', cx, cy + 19);
+  ctx.restore();
+}
+
+// ── SIDEBAR UPDATE ────────────────────────────────────────────────────
+function updateSidebar() {
+  if (!curTraj) return;
+  const s     = Math.min(step, curTraj.positions.length - 1);
+  const trueB = curTraj.true_beams[s];
+  const predB = curTraj.predictions[activeModel]?.[s] ?? trueB;
+  const conf  = curTraj.confidences?.[activeModel]?.[s] ?? 0;
+  const ok    = trueB === predB;
+
+  // HUD
+  document.getElementById('hud-true').textContent = `B${trueB}`;
+  document.getElementById('hud-pred').textContent = `B${predB}`;
+  document.getElementById('hud-step').textContent = `${s+1} / ${curTraj.positions.length}`;
+  document.getElementById('hud-model-label').textContent = MODEL_CFG[activeModel].label;
+  document.getElementById('hud-model-swatch').style.background = MODEL_CFG[activeModel].color;
+
+  // Confidence HUD
+  const confPct = Math.round(conf * 100);
+  const confColor = conf > 0.7 ? '#22c55e' : conf > 0.45 ? '#f59e0b' : '#ef4444';
+  document.getElementById('conf-bar-fill').style.width = `${confPct}%`;
+  document.getElementById('conf-bar-fill').style.background = confColor;
+  document.getElementById('conf-val').textContent = `${confPct}%`;
+  document.getElementById('conf-val').style.color = confColor;
+
+  // Step bars
+  const pct = 100 * (s+1) / curTraj.positions.length;
+  document.getElementById('side-step-fill').style.width = `${pct}%`;
+  document.getElementById('side-step-lbl').textContent = `Step ${s+1} / ${curTraj.positions.length}`;
+
+  // Prediction box
+  document.getElementById('pred-true').textContent = `B${trueB}`;
+  const pp = document.getElementById('pred-pred');
+  pp.textContent = `B${predB}`;
+  pp.style.color = ok ? 'var(--green)' : 'var(--red)';
+  document.getElementById('pred-model-lbl').textContent = MODEL_CFG[activeModel].label;
+
+  // Verdict
+  const vb = document.getElementById('verdict-box');
+  vb.className = 'pred-verdict ' + (ok ? 'verdict-ok' : 'verdict-bad');
+  document.getElementById('verdict-icon').textContent = ok ? '✓' : '✗';
+  document.getElementById('verdict-text').textContent = ok ? 'Correct prediction' : 'Wrong prediction';
+
+  // Confidence inline
+  document.getElementById('conf-inline-fill').style.width = `${confPct}%`;
+  document.getElementById('conf-inline-fill').style.background = confColor;
+  document.getElementById('conf-inline-val').textContent = `${confPct}%`;
+
+  // Running accuracy bars
+  const ab = document.getElementById('acc-bars');
+  ab.innerHTML = '';
+  for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+    if (!curTraj.predictions[mn]) continue;
+    const total   = runTot[mn] || 0;
+    const correct = runCorr[mn] || 0;
+    const acc     = total ? correct / total : (curTraj.accuracy[mn] ?? 0);
+    const row     = document.createElement('div');
+    row.className = 'acc-row';
+    row.innerHTML = `
+      <div class="acc-dot" style="background:${mc.color}"></div>
+      <div class="acc-label">${mc.label}</div>
+      <div class="acc-bw"><div class="acc-bf" style="width:${acc*100}%;background:${mc.color}"></div></div>
+      <div class="acc-pct">${(acc*100).toFixed(1)}%</div>`;
+    ab.appendChild(row);
+  }
+
+  // Beam history
+  for (const k of Object.keys(beamHistory)) beamHistory[k] = [...beamHistory[k].slice(1), null];
+  beamHistory['true'][HIST-1] = trueB;
+  for (const mn of Object.keys(MODEL_CFG)) {
+    if (curTraj.predictions[mn]) beamHistory[mn][HIST-1] = curTraj.predictions[mn][s];
+  }
+  updateBeamChart();
+  updateAccChart(s);
+}
+
+// ── MINI CHARTS (acc history + beam history) ──────────────────────────
+let accChartObj  = null;
+let beamChartObj = null;
+
+function initMiniCharts() {
+  const chartOpts = {
+    ...CHART_DEF,
+    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    scales: {
+      x: { display: false },
+      y: { display: false },
+    },
+  };
+
+  // Accuracy history
+  accChartObj = new Chart(document.getElementById('acc-chart'), {
+    type: 'line',
+    data: {
+      labels: Array.from({length:50},(_,i)=>i),
+      datasets: Object.entries(MODEL_CFG).map(([mn,mc]) => ({
+        label: mc.label,
+        data: Array(50).fill(null),
+        borderColor: mc.color,
+        borderWidth: mc.dashed ? 1 : 1.5,
+        borderDash: mc.dashed ? [4,3] : [],
+        pointRadius: 0,
+        tension: 0.35,
+        fill: false,
+      }))
+    },
+    options: {
+      ...chartOpts,
+      scales: {
+        x: { display: false },
+        y: { display: true, min: 0, max: 100, ticks: { color:'#4b5a6e', font:{size:9}, callback: v => v+'%' }, grid: { color:'rgba(31,45,68,0.5)' } },
+      },
+    }
+  });
+
+  // Beam index history
+  beamChartObj = new Chart(document.getElementById('beam-chart'), {
+    type: 'line',
+    data: {
+      labels: Array.from({length:HIST},(_,i)=>i),
+      datasets: [
+        { label:'True',        data:Array(HIST).fill(null), borderColor:'#22c55e', borderWidth:2, pointRadius:0, tension:0, fill:false },
+        { label:'Transformer', data:Array(HIST).fill(null), borderColor:'#3b82f6', borderWidth:1.5, borderDash:[4,2], pointRadius:0, tension:0, fill:false },
+        { label:'LSTM',        data:Array(HIST).fill(null), borderColor:'#f59e0b', borderWidth:1.5, borderDash:[4,2], pointRadius:0, tension:0, fill:false },
+        { label:'Reactive',    data:Array(HIST).fill(null), borderColor:'#ef4444', borderWidth:1,   borderDash:[2,3], pointRadius:0, tension:0, fill:false },
+      ]
+    },
+    options: {
+      ...chartOpts,
+      scales: {
+        x: { display: false },
+        y: { display: true, min: 0, max: 31, ticks: { color:'#4b5a6e', font:{size:9} }, grid: { color:'rgba(31,45,68,0.5)' } },
+      },
+    }
+  });
+}
+
+const accHistory50 = { transformer:[], lstm:[], gru:[], reactive:[] };
+
+function updateAccChart(s) {
+  for (const [mn] of Object.entries(MODEL_CFG)) {
+    if (!curTraj.predictions[mn]) continue;
+    const total   = runTot[mn] || 0;
+    const correct = runCorr[mn] || 0;
+    const acc     = total ? correct / total * 100 : null;
+    accHistory50[mn].push(acc);
+    if (accHistory50[mn].length > 50) accHistory50[mn].shift();
+  }
+  if (!accChartObj) return;
+  const mnKeys = Object.keys(MODEL_CFG);
+  accChartObj.data.datasets.forEach((ds, i) => {
+    const mn = mnKeys[i];
+    const padded = [...Array(50 - accHistory50[mn].length).fill(null), ...accHistory50[mn]];
+    ds.data = padded;
+  });
+  accChartObj.update('none');
+}
+
+function updateBeamChart() {
+  if (!beamChartObj) return;
+  beamChartObj.data.datasets[0].data = [...beamHistory['true']];
+  beamChartObj.data.datasets[1].data = [...beamHistory['transformer']];
+  beamChartObj.data.datasets[2].data = [...beamHistory['lstm']];
+  beamChartObj.data.datasets[3].data = [...beamHistory['reactive']];
+  beamChartObj.update('none');
+}
+
+// ── RESULTS TAB CHARTS ────────────────────────────────────────────────
+let resultsBarChart = null, seBarChart = null;
+
+async function loadResultsTab(sid) {
+  const res = await fetch(`/api/scenario/${sid}/results`);
+  if (!res.ok) return;
+  const data = await res.json();
+  const rows = data.model_comparison;
+
+  // Table
+  const wrap = document.getElementById('results-table-wrap');
+  const modelKey = { 'Transformer':'transformer','LSTM':'lstm','GRU':'gru','Reactive (full scan)':'reactive','Reactive':'reactive' };
+  let html = '<table class="rtbl"><thead><tr><th>Model</th><th>Top-1</th><th>Top-3</th><th>SE (b/s/Hz)</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    const mn   = modelKey[r.Model] || 'tf';
+    const pill = MODEL_CFG[mn]?.pill || '';
+    const hi1  = parseFloat(r['Top-1 Accuracy']) === Math.max(...rows.map(x=>parseFloat(x['Top-1 Accuracy'])));
+    html += `<tr>
+      <td><span class="mdl-pill ${pill}">${r.Model}</span></td>
+      <td class="${hi1?'hi':''}">${r['Top-1 Accuracy']}%</td>
+      <td>${r['Top-3 Accuracy']}%</td>
+      <td>${parseFloat(r['Avg Spectral Efficiency (b/s/Hz)']).toFixed(4)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+
+  // Stat boxes
+  const mlRows = rows.filter(r => r.Model !== 'Reactive (full scan)' && r.Model !== 'Reactive');
+  const best1  = mlRows.reduce((a,b) => parseFloat(a['Top-1 Accuracy']) > parseFloat(b['Top-1 Accuracy']) ? a : b);
+  const best3  = mlRows.reduce((a,b) => parseFloat(a['Top-3 Accuracy']) > parseFloat(b['Top-3 Accuracy']) ? a : b);
+  const reactRow = rows.find(r => r.Model.includes('Reactive'));
+  const gain   = (parseFloat(best1['Top-1 Accuracy']) - parseFloat(reactRow?.['Top-1 Accuracy']??0)).toFixed(1);
+  document.getElementById('st-best-top1').textContent = parseFloat(best1['Top-1 Accuracy']).toFixed(1) + '%';
+  document.getElementById('st-best-model').textContent = best1.Model;
+  document.getElementById('st-best-top3').textContent = parseFloat(best3['Top-3 Accuracy']).toFixed(1) + '%';
+  document.getElementById('st-best-top3-m').textContent = best3.Model;
+  document.getElementById('st-react').textContent = parseFloat(reactRow?.['Top-1 Accuracy']??0).toFixed(2) + '%';
+  document.getElementById('st-gain').textContent  = '+' + gain + ' pp';
+
+  // Bar charts
+  const labels = rows.map(r => r.Model.replace(' (full scan)',''));
+  const top1s  = rows.map(r => parseFloat(r['Top-1 Accuracy']));
+  const top3s  = rows.map(r => parseFloat(r['Top-3 Accuracy']));
+  const ses    = rows.map(r => parseFloat(r['Avg Spectral Efficiency (b/s/Hz)']));
+  const colors = rows.map(r => {
+    const mn = modelKey[r.Model]||'transformer';
+    return (MODEL_CFG[mn]?.color || '#3b82f6') + 'cc';
+  });
+
+  if (resultsBarChart) resultsBarChart.destroy();
+  resultsBarChart = new Chart(document.getElementById('results-bar-chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'Top-1', data:top1s, backgroundColor:colors, borderRadius:4 },
+        { label:'Top-3', data:top3s, backgroundColor:colors.map(c=>c.replace('cc','55')), borderRadius:4, borderWidth:1, borderColor:colors },
+      ]
+    },
+    options: {
+      ...CHART_DEF,
+      scales: {
+        x: { ticks:{color:'#8b96a8',font:{size:9}}, grid:{display:false} },
+        y: { min:0, max:105, ticks:{color:'#8b96a8',font:{size:9},callback:v=>v+'%'}, grid:{color:'rgba(31,45,68,0.5)'} }
+      },
+      plugins: {
+        legend: { display:true, position:'top', labels:{color:'#8b96a8',font:{size:9},boxWidth:10} },
+        tooltip: { callbacks:{ label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+      }
+    }
+  });
+
+  if (seBarChart) seBarChart.destroy();
+  seBarChart = new Chart(document.getElementById('se-bar-chart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label:'SE', data:ses, backgroundColor:colors, borderRadius:4 }] },
+    options: {
+      ...CHART_DEF,
+      scales: {
+        x: { ticks:{color:'#8b96a8',font:{size:9}}, grid:{display:false} },
+        y: { ticks:{color:'#8b96a8',font:{size:9}}, grid:{color:'rgba(31,45,68,0.5)'} }
+      },
+      plugins: { tooltip: { callbacks:{ label: ctx => `SE: ${ctx.parsed.y.toFixed(4)} b/s/Hz` } } }
+    }
+  });
+}
+
+// ── CONFIDENCE TAB ────────────────────────────────────────────────────
+let confAccChart = null, confFbChart = null;
+
+async function loadConfidenceTab(sid) {
+  const res = await fetch(`/api/scenario/${sid}/confidence`);
+  if (!res.ok) return;
+  const { confidence } = await res.json();
+  if (!confidence.length) return;
+
+  const models = ['Transformer','LSTM','GRU'];
+  const mnMap  = { Transformer:'transformer', LSTM:'lstm', GRU:'gru' };
+
+  // Group by model
+  const byModel = {};
+  confidence.forEach(r => {
+    const m = r.Model || r.model;
+    if (!byModel[m]) byModel[m] = [];
+    byModel[m].push(r);
+  });
+
+  const thresholds = (byModel[models[0]]||byModel[Object.keys(byModel)[0]])
+    .map(r => parseFloat(r.Threshold));
+
+  const makeDS = (mName, key, dashed=false) => {
+    const mn = mnMap[mName] || 'transformer';
+    const color = MODEL_CFG[mn]?.color || '#3b82f6';
+    const rows  = byModel[mName] || [];
+    return {
+      label: mName,
+      data: rows.map(r => parseFloat(r[key])),
+      borderColor: color,
+      backgroundColor: color + '22',
+      borderWidth: 1.8,
+      borderDash: dashed ? [4,3] : [],
+      pointRadius: 3,
+      pointBackgroundColor: color,
+      tension: 0.3,
+      fill: false,
+    };
+  };
+
+  const commonScaleX = {
+    ticks: { color:'#8b96a8', font:{size:9} },
+    grid:  { color:'rgba(31,45,68,0.5)' },
+  };
+  const commonScaleY = {
+    min:0, max:100,
+    ticks: { color:'#8b96a8', font:{size:9}, callback: v=>v+'%' },
+    grid:  { color:'rgba(31,45,68,0.5)' },
+  };
+
+  if (confAccChart) confAccChart.destroy();
+  confAccChart = new Chart(document.getElementById('conf-acc-chart'), {
+    type: 'line',
+    data: {
+      labels: thresholds,
+      datasets: models.filter(m=>byModel[m]).map(m => makeDS(m,'Overall Accuracy %')),
+    },
+    options: {
+      ...CHART_DEF,
+      scales: { x:{...commonScaleX, title:{display:true,text:'Threshold τ',color:'#4b5a6e',font:{size:9}}}, y:commonScaleY },
+      plugins: {
+        legend: { display:true, position:'top', labels:{color:'#8b96a8',font:{size:9},boxWidth:10} },
+        tooltip: { callbacks:{ label: ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+      }
+    }
+  });
+
+  if (confFbChart) confFbChart.destroy();
+  confFbChart = new Chart(document.getElementById('conf-fb-chart'), {
+    type: 'line',
+    data: {
+      labels: thresholds,
+      datasets: [
+        ...models.filter(m=>byModel[m]).map(m => makeDS(m,'Accepted %',false)),
+        ...models.filter(m=>byModel[m]).map(m => makeDS(m,'Fallback %',true)),
+      ],
+    },
+    options: {
+      ...CHART_DEF,
+      scales: { x:{...commonScaleX, title:{display:true,text:'Threshold τ',color:'#4b5a6e',font:{size:9}}}, y:commonScaleY },
+      plugins: {
+        legend: { display:true, position:'top', labels:{color:'#8b96a8',font:{size:9},boxWidth:10} },
+        tooltip: { callbacks:{ label: ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+      }
+    }
+  });
+
+  // Table — LSTM only
+  const lstmRows = byModel['LSTM'] || [];
+  let thtml = '<table class="rtbl"><thead><tr><th>τ</th><th>Accepted</th><th>Fallback</th><th>Proactive Acc</th><th>Overall Acc</th></tr></thead><tbody>';
+  lstmRows.forEach(r => {
+    thtml += `<tr>
+      <td style="font-family:var(--mono)">${parseFloat(r.Threshold).toFixed(2)}</td>
+      <td>${parseFloat(r['Accepted %']).toFixed(1)}%</td>
+      <td class="lo">${parseFloat(r['Fallback %']).toFixed(1)}%</td>
+      <td class="hi">${parseFloat(r['Proactive Accuracy %']).toFixed(1)}%</td>
+      <td>${parseFloat(r['Overall Accuracy %']).toFixed(1)}%</td>
+    </tr>`;
+  });
+  thtml += '</tbody></table>';
+  document.getElementById('conf-table-wrap').innerHTML = thtml;
+}
+
+// ── TOP-K TAB ─────────────────────────────────────────────────────────
+let topkAccChart=null, topkSearchChart=null, topkSeChart=null;
+
+async function loadTopkTab(sid) {
+  const res = await fetch(`/api/scenario/${sid}/topk`);
+  if (!res.ok) return;
+  const { topk } = await res.json();
+  if (!topk.length) return;
+
+  const strategyMap = {
+    'Reactive (full 32)':      { label:'Reactive',        color:'#9ca3af' },
+    'ML Top-1':                { label:'ML Top-1',        color:'#3b82f6' },
+    'Top-K restricted (K=3)':  { label:'Top-K (K=3)',     color:'#f59e0b' },
+    'Hybrid gated (K=3)':      { label:'Hybrid (K=3)',    color:'#8b5cf6' },
+  };
+  const modelColors = { Transformer:'#3b82f6', LSTM:'#f59e0b', GRU:'#22c55e' };
+
+  // Group by model + strategy
+  const grouped = {};
+  topk.forEach(r => {
+    const m = r.Model; const s = r.Strategy;
+    if (!grouped[m]) grouped[m] = {};
+    grouped[m][s] = r;
+  });
+
+  const strategies = ['Reactive (full 32)', 'ML Top-1', 'Top-K restricted (K=3)', 'Hybrid gated (K=3)'];
+  const stratLabels = strategies.map(s => strategyMap[s]?.label || s);
+  const modelNames  = Object.keys(grouped);
+
+  // Grouped bar: accuracy
+  const accDatasets = modelNames.map(mn => ({
+    label: mn,
+    data: strategies.map(s => parseFloat(grouped[mn]?.[s]?.['Top-1 Accuracy (%)'] || 0)),
+    backgroundColor: (modelColors[mn]||'#3b82f6') + 'cc',
+    borderRadius: 4,
+  }));
+
+  if (topkAccChart) topkAccChart.destroy();
+  topkAccChart = new Chart(document.getElementById('topk-acc-chart'), {
+    type:'bar',
+    data:{ labels:stratLabels, datasets:accDatasets },
+    options:{
+      ...CHART_DEF,
+      scales:{
+        x:{ticks:{color:'#8b96a8',font:{size:9}},grid:{display:false}},
+        y:{min:0,max:110,ticks:{color:'#8b96a8',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(31,45,68,0.5)'}}
+      },
+      plugins:{
+        legend:{display:true,position:'top',labels:{color:'#8b96a8',font:{size:9},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`}}
+      }
+    }
+  });
+
+  // Bar: avg beams searched
+  const beamDatasets = modelNames.map(mn=>({
+    label: mn,
+    data: strategies.map(s=>parseFloat(grouped[mn]?.[s]?.['Avg Beams Searched']||0)),
+    backgroundColor:(modelColors[mn]||'#3b82f6')+'cc',
+    borderRadius:4,
+  }));
+  // Line: search reduction (LSTM)
+  const reductions = strategies.map(s=>parseFloat(grouped['LSTM']?.[s]?.['Search Reduction (%)']||grouped[modelNames[0]]?.[s]?.['Search Reduction (%)']||0));
+
+  if (topkSearchChart) topkSearchChart.destroy();
+  topkSearchChart = new Chart(document.getElementById('topk-search-chart'), {
+    type:'bar',
+    data:{
+      labels:stratLabels,
+      datasets:[
+        ...beamDatasets,
+        { type:'line', label:'Search Reduction %', data:reductions,
+          borderColor:'#fbbf24', backgroundColor:'#fbbf2433',
+          borderWidth:2, pointRadius:4, pointBackgroundColor:'#fbbf24',
+          yAxisID:'y2', tension:0.1, fill:false },
+      ]
+    },
+    options:{
+      ...CHART_DEF,
+      scales:{
+        x:{ticks:{color:'#8b96a8',font:{size:9}},grid:{display:false}},
+        y:{min:0,max:40,title:{display:true,text:'Avg Beams',color:'#4b5a6e',font:{size:9}},ticks:{color:'#8b96a8',font:{size:9}},grid:{color:'rgba(31,45,68,0.5)'}},
+        y2:{position:'right',min:0,max:110,title:{display:true,text:'Reduction %',color:'#fbbf24',font:{size:9}},ticks:{color:'#fbbf24',font:{size:9},callback:v=>v+'%'},grid:{display:false}},
+      },
+      plugins:{
+        legend:{display:true,position:'top',labels:{color:'#8b96a8',font:{size:9},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.label.includes('Reduction')?`${ctx.parsed.y.toFixed(1)}%`:`${ctx.parsed.y.toFixed(1)} beams`}}
+      }
+    }
+  });
+
+  // Bar: spectral efficiency
+  const seDatasets = modelNames.map(mn=>({
+    label:mn,
+    data:strategies.map(s=>parseFloat(grouped[mn]?.[s]?.['Spectral Efficiency (b/s/Hz)']||0)),
+    backgroundColor:(modelColors[mn]||'#3b82f6')+'cc',
+    borderRadius:4,
+  }));
+
+  if (topkSeChart) topkSeChart.destroy();
+  topkSeChart = new Chart(document.getElementById('topk-se-chart'), {
+    type:'bar',
+    data:{labels:stratLabels, datasets:seDatasets},
+    options:{
+      ...CHART_DEF,
+      scales:{
+        x:{ticks:{color:'#8b96a8',font:{size:9}},grid:{display:false}},
+        y:{ticks:{color:'#8b96a8',font:{size:9}},grid:{color:'rgba(31,45,68,0.5)'}},
+      },
+      plugins:{
+        legend:{display:true,position:'top',labels:{color:'#8b96a8',font:{size:9},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(4)} b/s/Hz`}}
+      }
+    }
+  });
+}
+
+// ── HORIZON TAB ───────────────────────────────────────────────────────
+let horizonChart = null;
+
+async function loadHorizonTab(sid) {
+  const res = await fetch(`/api/scenario/${sid}/horizon`);
+  if (!res.ok) return;
+  const { horizon, available } = await res.json();
+
+  document.getElementById('horizon-unavail').style.display   = available ? 'none' : 'block';
+  document.getElementById('horizon-chart-card').style.display = available ? 'block' : 'none';
+  document.getElementById('horizon-tbl-hdr').style.display    = available ? 'block' : 'none';
+  document.getElementById('horizon-tbl-card').style.display   = available ? 'block' : 'none';
+  if (!available) return;
+
+  // horizon rows: Prediction Step, Transformer Top-1, LSTM Top-1, GRU Top-1
+  const steps = horizon.map(r => r['Prediction Step']);
+  const colors = { 'Transformer Top-1':'#3b82f6', 'LSTM Top-1':'#f59e0b', 'GRU Top-1':'#22c55e' };
+
+  if (horizonChart) horizonChart.destroy();
+  horizonChart = new Chart(document.getElementById('horizon-chart'), {
+    type:'line',
+    data:{
+      labels: steps,
+      datasets: Object.entries(colors).map(([key,color]) => ({
+        label: key.replace(' Top-1',''),
+        data: horizon.map(r => r[key]),
+        borderColor: color,
+        backgroundColor: color+'22',
+        borderWidth: 2,
+        pointRadius: 5,
+        pointBackgroundColor: color,
+        tension: 0.3,
+        fill: false,
+      }))
+    },
+    options:{
+      ...CHART_DEF,
+      scales:{
+        x:{title:{display:true,text:'Prediction Step',color:'#4b5a6e',font:{size:9}},ticks:{color:'#8b96a8',font:{size:9}},grid:{color:'rgba(31,45,68,0.5)'}},
+        y:{min:70,max:90,title:{display:true,text:'Top-1 Acc %',color:'#4b5a6e',font:{size:9}},ticks:{color:'#8b96a8',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(31,45,68,0.5)'}},
+      },
+      plugins:{
+        legend:{display:true,position:'top',labels:{color:'#8b96a8',font:{size:9},boxWidth:10}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`}}
+      }
+    }
+  });
+
+  // Table
+  let thtml='<table class="rtbl"><thead><tr><th>Step</th><th>Transformer</th><th>LSTM</th><th>GRU</th></tr></thead><tbody>';
+  horizon.forEach(r=>{
+    thtml+=`<tr>
+      <td style="font-family:var(--mono)">${r['Prediction Step']}</td>
+      <td>${parseFloat(r['Transformer Top-1']).toFixed(2)}%</td>
+      <td class="hi">${parseFloat(r['LSTM Top-1']).toFixed(2)}%</td>
+      <td>${parseFloat(r['GRU Top-1']).toFixed(2)}%</td>
+    </tr>`;
+  });
+  thtml+='</tbody></table>';
+  document.getElementById('horizon-table-wrap').innerHTML = thtml;
+}
+
+// ── PLAYBACK ──────────────────────────────────────────────────────────
+function advance() {
+  if (!curTraj || step >= curTraj.positions.length - 1) { stopPlay(); return; }
+  step++;
+  const trueB = curTraj.true_beams[step];
+  for (const mn of Object.keys(MODEL_CFG)) {
+    if (!curTraj.predictions[mn]) continue;
+    runTot[mn]  = (runTot[mn]  || 0) + 1;
+    if (curTraj.predictions[mn][step] === trueB) runCorr[mn] = (runCorr[mn]||0) + 1;
+  }
+  render(); updateSidebar();
+}
+function togglePlay() {
+  if (playing) stopPlay(); else startPlay();
+}
+function startPlay() {
+  if (!curTraj || playing) return;
+  playing = true;
+  document.getElementById('play-btn').textContent = '⏸ Pause';
+  const delay = parseInt(document.getElementById('speed-sel').value);
+  playTimer = setInterval(advance, delay);
+}
+function stopPlay() {
+  playing = false;
+  document.getElementById('play-btn').textContent = '▶ Play';
+  clearInterval(playTimer);
+}
+function stepOnce()  { stopPlay(); advance(); }
+function resetStep() {
+  stopPlay(); step = 0; runCorr = {}; runTot = {};
+  accHistory50.transformer=[]; accHistory50.lstm=[]; accHistory50.gru=[]; accHistory50.reactive=[];
+  beamHistory = { true:Array(HIST).fill(null), transformer:Array(HIST).fill(null), lstm:Array(HIST).fill(null), gru:Array(HIST).fill(null), reactive:Array(HIST).fill(null) };
+  render(); updateSidebar();
+}
+function toggleCompare() {
+  compareAll = !compareAll;
+  const btn = document.getElementById('cmp-btn');
+  btn.classList.toggle('on', compareAll);
+  btn.textContent = compareAll ? '◈ Single Model' : '◈ Compare All Models';
+  render(); updateSidebar();
+}
+
+// ── MODEL TABS ────────────────────────────────────────────────────────
+function buildModelTabs() {
+  const ct = document.getElementById('model-tabs');
+  ct.innerHTML = '';
+  Object.entries(MODEL_CFG).forEach(([mn, mc]) => {
+    const btn = document.createElement('button');
+    btn.className = 'mtab' + (mn === activeModel ? ' active' : '');
+    btn.style.setProperty('--c', mc.color);
+    btn.textContent = mc.label;
+    btn.onclick = () => {
+      activeModel = mn;
+      document.querySelectorAll('.mtab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render(); updateSidebar();
+    };
+    ct.appendChild(btn);
+  });
+}
+
+// ── TRAJECTORY CARDS ─────────────────────────────────────────────────
+function buildTrajList(trajs) {
+  const list = document.getElementById('traj-list');
+  list.innerHTML = '';
+  const catColors = {
+    'ML beats Reactive':'#3b82f6', 'All Models Correct':'#22c55e',
+    'Beam Switching':'#f59e0b',    'General':'#8b96a8',
+  };
+  trajs.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'traj-card' + (t.id === 0 ? ' active' : '');
+    el.dataset.id = t.id;
+    const c = catColors[t.category] || '#8b96a8';
+    el.innerHTML = `
+      <div class="tc-id">Trajectory #${t.id}</div>
+      <div class="tc-cat"><span class="tc-dot" style="background:${c}"></span>${t.category}</div>
+      <div class="tc-info">${t.switches} beam switch${t.switches!==1?'es':''}</div>`;
+    el.onclick = () => loadTrajectory(activeSid, t.id);
+    list.appendChild(el);
+  });
+}
+
+async function loadTrajectory(sid, tid) {
+  stopPlay();
+  showLoading(`Loading trajectory ${tid}…`);
+  try {
+    const res = await fetch(`/api/scenario/${sid}/trajectory/${tid}`);
+    if (!res.ok) throw new Error(res.status);
+    curTraj = await res.json();
+    step = 0; runCorr = {}; runTot = {};
+    accHistory50.transformer=[]; accHistory50.lstm=[]; accHistory50.gru=[]; accHistory50.reactive=[];
+    beamHistory = { true:Array(HIST).fill(null), transformer:Array(HIST).fill(null), lstm:Array(HIST).fill(null), gru:Array(HIST).fill(null), reactive:Array(HIST).fill(null) };
+    bounds = computeBounds(curTraj);
+    // Mark active card
+    document.querySelectorAll('.traj-card').forEach(c => {
+      c.classList.toggle('active', parseInt(c.dataset.id) === tid);
+    });
+    resizeCanvas(); render(); updateSidebar();
+  } catch(e) {
+    document.getElementById('load-msg').textContent = 'Error: ' + e.message;
+    return;
+  }
+  hideLoading();
+}
+
+// ── SCENARIO SWITCHING ────────────────────────────────────────────────
+const scenMeta = {
+  o1_28: 'DeepMIMO O1_28 · BS3 · 32-antenna ULA · 28 GHz LOS',
+  city9: 'DeepMIMO city_9_sanfrancisco_3p5 · BS0 · 32-antenna ULA · 3.5 GHz NLOS',
+};
+
+async function loadScenario(sid) {
+  activeSid = sid;
+  curTraj   = null;
+  document.querySelectorAll('.scen-btn').forEach(b => b.classList.toggle('active', b.dataset.sid===sid));
+  document.getElementById('scen-meta').textContent = scenMeta[sid] || '';
+  showLoading('Loading scenario…');
+
+  // Trajectories
+  try {
+    const res = await fetch(`/api/scenario/${sid}/trajectories`);
+    if (!res.ok) throw new Error('Could not fetch trajectories');
+    const trajs = await res.json();
+    buildTrajList(trajs);
+    await loadTrajectory(sid, 0);
+  } catch(e) {
+    document.getElementById('load-msg').textContent = 'Backend error: ' + e.message;
+    return;
+  }
+
+  // Reload all tabs
+  loadResultsTab(sid);
+  loadConfidenceTab(sid);
+  loadTopkTab(sid);
+  loadHorizonTab(sid);
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── SCENARIO BAR BUTTONS ──────────────────────────────────────────────
+document.querySelectorAll('.scen-btn').forEach(btn => {
+  btn.addEventListener('click', () => loadScenario(btn.dataset.sid));
+});
+
+// ── LOADING HELPERS ───────────────────────────────────────────────────
+function showLoading(msg='Loading…') {
+  const ov = document.getElementById('load-overlay');
+  ov.classList.remove('hidden');
+  document.getElementById('load-msg').textContent = msg;
+}
+function hideLoading() {
+  document.getElementById('load-overlay').classList.add('hidden');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+async function init() {
+  resizeCanvas();
+  buildModelTabs();
+  initMiniCharts();
+  showLoading('Connecting to backend…');
+
+  // Check device info
+  try {
+    const res = await fetch('/api/scenarios');
+    if (!res.ok) throw new Error('backend not running');
+    const scenarios = await res.json();
+    // If CUDA is available the backend will note it via scenario ready status
+    document.getElementById('device-badge').textContent = 'Connected';
+    document.getElementById('device-badge').style.color = '#4ade80';
+  } catch(e) {
+    document.getElementById('load-msg').textContent =
+      'Cannot reach backend. Run:  python beamforming_fyp/demo/app.py';
+    return;
+  }
+
+  await loadScenario('o1_28');
+}
+
+init();
+</script>
+</body>
+</html>

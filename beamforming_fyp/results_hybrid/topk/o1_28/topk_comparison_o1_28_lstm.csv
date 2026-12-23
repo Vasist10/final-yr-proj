@@ -1,0 +1,5 @@
+strategy,top1_accuracy,spectral_eff,avg_beams_searched,search_reduction
+reactive_full,100.0,0.643,32.0,0.0
+ml_top1,77.953,0.663,1.0,96.88
+topk_restricted_k3,48.134,0.7962,3.0,90.62
+hybrid_gated_k3,68.844,0.7571,3.29,89.72

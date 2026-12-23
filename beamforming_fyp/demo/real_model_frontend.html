@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Model Inference — Beamforming FYP</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+header { background: #1e293b; border-bottom: 1px solid #334155; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.header-left h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+.header-left p  { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+.real-badge { background: #14532d; color: #4ade80; border: 1px solid #166534; padding: 3px 12px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; letter-spacing: .04em; }
+
+.top-bar { display: flex; gap: 8px; padding: 8px 16px; background: #0f172a; border-bottom: 1px solid #1e293b; flex-shrink: 0; align-items: center; flex-wrap: wrap; }
+.traj-card { background: #1e293b; border: 1.5px solid #334155; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: all .15s; font-size: 0.72rem; min-width: 120px; }
+.traj-card:hover { border-color: #3b82f6; background: #1e3a5f; }
+.traj-card.active { border-color: #3b82f6; background: #1e3a5f; }
+.traj-card .tc-title { font-weight: 700; color: #93c5fd; }
+.traj-card .tc-sub   { color: #64748b; font-size: 0.65rem; margin-top: 2px; }
+
+.main { display: flex; flex: 1; overflow: hidden; }
+#mapWrap { flex: 1; position: relative; }
+canvas  { width: 100%; height: 100%; display: block; }
+
+.sidebar { width: 300px; background: #0c1120; border-left: 1px solid #1e293b; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+.card { border-bottom: 1px solid #1e293b; padding: 12px 14px; }
+.card h3 { font-size: 0.65rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+
+/* Model tabs */
+.model-tabs { display: flex; gap: 3px; }
+.mtab { flex: 1; padding: 5px 4px; border-radius: 5px; border: 1.5px solid #334155; background: transparent; color: #64748b; font-size: 0.68rem; cursor: pointer; text-align: center; transition: all .15s; }
+.mtab.active { border-color: var(--c); background: color-mix(in srgb,var(--c) 18%,transparent); color: var(--c); font-weight: 700; }
+.mtab:hover:not(.active) { border-color: #475569; color: #94a3b8; }
+
+/* Controls */
+.ctrl-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all .15s; }
+.btn-play { background: #2563eb; color: white; }
+.btn-play:hover { background: #1d4ed8; }
+.btn-sec  { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+.btn-sec:hover { background: #273548; color: #e2e8f0; }
+.btn-cmp { background: #4c1d95; color: #c4b5fd; border: 1px solid #6d28d9; }
+.btn-cmp.on { background: #5b21b6; color: #ddd6fe; }
+select { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 5px; padding: 5px 7px; font-size: 0.72rem; }
+
+/* Step bar */
+#stepBar { width: 100%; height: 3px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+#stepFill { height: 100%; background: linear-gradient(90deg,#3b82f6,#8b5cf6); transition: width .15s; }
+
+/* Beam info */
+.beam-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.beam-chip { padding: 3px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; }
+.verdict { font-size: 0.9rem; font-weight: 700; }
+.verdict.ok  { color: #22c55e; }
+.verdict.bad { color: #ef4444; }
+
+/* Accuracy bars */
+.acc-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.acc-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.acc-label { font-size: 0.72rem; color: #cbd5e1; flex: 1; }
+.acc-bw   { flex: 2; background: #1e293b; border-radius: 99px; height: 5px; overflow: hidden; }
+.acc-bf   { height: 100%; border-radius: 99px; transition: width .3s ease; }
+.acc-pct  { font-size: 0.7rem; color: #94a3b8; width: 34px; text-align: right; }
+
+/* SE bars */
+.se-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 0.7rem; }
+.se-label { flex: 1; color: #94a3b8; }
+.se-bw { flex: 3; background: #1e293b; border-radius: 99px; height: 6px; overflow: hidden; }
+.se-bf { height: 100%; border-radius: 99px; }
+.se-val { width: 40px; text-align: right; color: #cbd5e1; }
+
+/* Loading overlay */
+#loadOverlay { position: absolute; inset: 0; background: rgba(10,15,30,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 10; }
+#loadOverlay p { color: #94a3b8; font-size: 0.85rem; }
+.spinner { width: 36px; height: 36px; border: 3px solid #1e293b; border-top-color: #3b82f6; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Adaptive Beamforming — Real Model Inference</h1>
+    <p>REAL MODEL INFERENCE — checkpoints_city9/ &nbsp;|&nbsp; city_9_sanfrancisco_3p5</p>
+  </div>
+  <span class="real-badge">⚡ LIVE INFERENCE</span>
+</header>
+
+<!-- Trajectory selector -->
+<div class="top-bar" id="trajBar">
+  <span style="font-size:0.72rem;color:#64748b;flex-shrink:0">Select trajectory:</span>
+  <div id="trajCards" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+</div>
+
+<div class="main">
+  <!-- MAP -->
+  <div id="mapWrap">
+    <canvas id="mapCanvas"></canvas>
+    <div id="loadOverlay">
+      <div class="spinner"></div>
+      <p id="loadMsg">Connecting to backend…</p>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="card">
+      <h3>Model</h3>
+      <div class="model-tabs" id="modelTabs"></div>
+      <button class="btn btn-cmp" id="cmpBtn" style="margin-top:8px;width:100%" onclick="toggleCompare()">
+        ◈ Compare All
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Playback</h3>
+      <div class="ctrl-row">
+        <button class="btn btn-play" id="playBtn" onclick="togglePlay()">▶ Play</button>
+        <button class="btn btn-sec"  onclick="stepOnce()">⟩</button>
+        <button class="btn btn-sec"  onclick="resetStep()">↺</button>
+        <select id="speedSel">
+          <option value="500">0.5×</option>
+          <option value="250" selected>1×</option>
+          <option value="125">2×</option>
+          <option value="50">5×</option>
+        </select>
+      </div>
+      <div id="stepBar"><div id="stepFill" style="width:0%"></div></div>
+      <div style="font-size:0.7rem;color:#64748b;margin-top:5px" id="stepLabel">Step — / —</div>
+    </div>
+
+    <div class="card">
+      <h3>Current Prediction</h3>
+      <div class="beam-row">
+        <span style="font-size:0.72rem;color:#94a3b8">True beam</span>
+        <span class="beam-chip" id="trueChip" style="background:#14532d;color:#4ade80">—</span>
+      </div>
+      <div class="beam-row">
+        <span style="font-size:0.72rem;color:#94a3b8">Predicted</span>
+        <span class="beam-chip" id="predChip" style="background:#1e3a5f;color:#60a5fa">—</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <span style="font-size:0.72rem;color:#94a3b8">Verdict:</span>
+        <span class="verdict" id="verdictEl">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Running Accuracy</h3>
+      <div id="accBars"></div>
+    </div>
+
+    <div class="card">
+      <h3>Spectral Efficiency (SE ≈ log₂(1+SNR·gain))</h3>
+      <div id="seBars"></div>
+      <div style="font-size:0.62rem;color:#475569;margin-top:6px">SNR = 10 dB | 32-beam DFT codebook</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const MODEL_CFG = {
+  transformer: { color: '#3b82f6', label: 'Transformer' },
+  lstm:        { color: '#f59e0b', label: 'LSTM' },
+  gru:         { color: '#22c55e', label: 'GRU' },
+  reactive:    { color: '#ef4444', label: 'Reactive', dashed: true },
+};
+const NUM_BEAMS = 32;
+
+// ============================================================
+// STATE
+// ============================================================
+let allTrajs   = [];
+let curTraj    = null;      // loaded trajectory data
+let curTrajId  = null;
+let activeModel = 'transformer';
+let compareAll  = false;
+let step        = 0;
+let playing     = false;
+let playTimer   = null;
+let runCorr    = {};
+let runTot     = {};
+
+// ============================================================
+// CANVAS
+// ============================================================
+const canvas = document.getElementById('mapCanvas');
+const ctx    = canvas.getContext('2d');
+
+function resize() {
+  const w = document.getElementById('mapWrap');
+  canvas.width  = w.clientWidth;
+  canvas.height = w.clientHeight;
+  if (curTraj) render();
+}
+window.addEventListener('resize', resize);
+
+function worldToCanvas(wx, wy, bounds) {
+  const { xMin, xMax, yMin, yMax } = bounds;
+  const pad = 40;
+  const cx = pad + (wx - xMin) / (xMax - xMin) * (canvas.width  - 2*pad);
+  const cy = canvas.height - pad - (wy - yMin) / (yMax - yMin) * (canvas.height - 2*pad);
+  return [cx, cy];
+}
+
+function computeBounds(traj) {
+  const xs = traj.positions.map(p => p[0]);
+  const ys = traj.positions.map(p => p[1]);
+  const bx = [traj.bs_position[0]]; const by = [traj.bs_position[1]];
+  const allX = [...xs, ...bx]; const allY = [...ys, ...by];
+  const xMin = Math.min(...allX), xMax = Math.max(...allX);
+  const yMin = Math.min(...allY), yMax = Math.max(...allY);
+  const padX = (xMax - xMin) * 0.15 || 20;
+  const padY = (yMax - yMin) * 0.15 || 20;
+  return { xMin: xMin-padX, xMax: xMax+padX, yMin: yMin-padY, yMax: yMax+padY };
+}
+
+function drawCone(bsCx, bsCy, beamIdx, color, alpha, mapW) {
+  // Angle points FROM BS TOWARD user — beam index encodes that direction
+  const centerAngleRad = (beamIdx / NUM_BEAMS) * 2 * Math.PI;
+  const halfAngle = Math.PI / NUM_BEAMS;   // half beam width
+  const r = mapW * 0.25;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle   = color;
+  ctx.beginPath();
+  ctx.moveTo(bsCx, bsCy);
+  // Negate angle: canvas Y is flipped so East=right, North=up
+  ctx.arc(bsCx, bsCy, r,
+    -centerAngleRad - halfAngle,
+    -centerAngleRad + halfAngle);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function render() {
+  if (!curTraj) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0c1120';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grid
+  ctx.strokeStyle = '#121e35'; ctx.lineWidth = 0.5;
+  for (let gx = 0; gx < canvas.width; gx += canvas.width/12) {
+    ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+  }
+  for (let gy = 0; gy < canvas.height; gy += canvas.height/10) {
+    ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+  }
+
+  const bounds = computeBounds(curTraj);
+  const [bsCx, bsCy] = worldToCanvas(curTraj.bs_position[0], curTraj.bs_position[1], bounds);
+  const s = Math.min(step, curTraj.positions.length - 1);
+  const trueB = curTraj.true_beams[s];
+  const mapW  = canvas.width;
+
+  // Ground truth cone
+  drawCone(bsCx, bsCy, trueB, '#22c55e', 0.15, mapW);
+
+  // Model cone(s)
+  if (compareAll) {
+    for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+      if (!curTraj.predictions[mn]) continue;
+      const predB = curTraj.predictions[mn][s];
+      drawCone(bsCx, bsCy, predB, mc.color, 0.20, mapW);
+    }
+  } else {
+    const predB = curTraj.predictions[activeModel]?.[s] ?? trueB;
+    drawCone(bsCx, bsCy, predB, MODEL_CFG[activeModel].color, 0.30, mapW);
+  }
+
+  // All trajectory positions (gray dots)
+  for (let i = 0; i < curTraj.positions.length; i++) {
+    const [px,py] = worldToCanvas(curTraj.positions[i][0], curTraj.positions[i][1], bounds);
+    ctx.beginPath(); ctx.arc(px,py,1.5,0,Math.PI*2);
+    ctx.fillStyle = 'rgba(148,163,184,0.08)'; ctx.fill();
+  }
+
+  // Trail
+  ctx.lineWidth = 1.5;
+  for (let i = Math.max(0, s-12); i < s; i++) {
+    const [x1,y1] = worldToCanvas(curTraj.positions[i][0],   curTraj.positions[i][1],   bounds);
+    const [x2,y2] = worldToCanvas(curTraj.positions[i+1][0], curTraj.positions[i+1][1], bounds);
+    const a = (i - Math.max(0, s-12)) / 12;
+    ctx.strokeStyle = `rgba(148,163,184,${a*0.5})`;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+
+  // Current user dot
+  const [ux,uy] = worldToCanvas(curTraj.positions[s][0], curTraj.positions[s][1], bounds);
+  ctx.beginPath(); ctx.arc(ux,uy,7,0,Math.PI*2);
+  ctx.fillStyle = 'white'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ux,uy,9,0,Math.PI*2);
+  ctx.strokeStyle = MODEL_CFG[activeModel].color; ctx.lineWidth = 2; ctx.stroke();
+
+  // BS
+  ctx.save();
+  ctx.fillStyle = 'white'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(bsCx, bsCy-12); ctx.lineTo(bsCx-8, bsCy+6); ctx.lineTo(bsCx+8, bsCy+6);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px Segoe UI';
+  ctx.fillText('BS', bsCx+10, bsCy+4);
+  ctx.restore();
+
+  // Legend overlay
+  ctx.fillStyle = 'rgba(12,17,32,0.7)'; ctx.fillRect(8, canvas.height-62, 180, 56);
+  ctx.font = '10px Segoe UI';
+  const legendItems = [
+    ['#22c55e', `True beam: B${trueB}`],
+    [MODEL_CFG[activeModel].color, `${MODEL_CFG[activeModel].label}: B${curTraj.predictions[activeModel]?.[s] ?? '?'}`],
+  ];
+  legendItems.forEach(([c,txt], i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(14, canvas.height-54+i*18, 10, 10);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(txt, 30, canvas.height-44+i*18);
+  });
+}
+
+// ============================================================
+// SIDEBAR UPDATE
+// ============================================================
+function updateSidebar() {
+  if (!curTraj) return;
+  const s     = Math.min(step, curTraj.positions.length - 1);
+  const trueB = curTraj.true_beams[s];
+  const predB = curTraj.predictions[activeModel]?.[s] ?? trueB;
+  const ok    = trueB === predB;
+
+  document.getElementById('trueChip').textContent = `Beam ${trueB}`;
+  document.getElementById('predChip').textContent = `Beam ${predB}`;
+  document.getElementById('predChip').style.background = ok ? '#14532d' : '#450a0a';
+  document.getElementById('predChip').style.color      = ok ? '#4ade80' : '#f87171';
+
+  const ve = document.getElementById('verdictEl');
+  ve.textContent = ok ? '✓ Correct' : '✗ Wrong';
+  ve.className = 'verdict ' + (ok ? 'ok' : 'bad');
+
+  const total = s + 1;
+  document.getElementById('stepLabel').textContent = `Step ${s+1} / ${curTraj.positions.length}`;
+  document.getElementById('stepFill').style.width = `${100*(s+1)/curTraj.positions.length}%`;
+
+  // Accuracy bars
+  const ab = document.getElementById('accBars');
+  ab.innerHTML = '';
+  for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+    if (!curTraj.predictions[mn]) continue;
+    const acc = runTot[mn] ? runCorr[mn] / runTot[mn] : (curTraj.accuracy[mn] ?? 0);
+    const row = document.createElement('div');
+    row.className = 'acc-row';
+    row.innerHTML = `
+      <div class="acc-dot" style="background:${mc.color}"></div>
+      <div class="acc-label">${mc.label}</div>
+      <div class="acc-bw"><div class="acc-bf" style="width:${acc*100}%;background:${mc.color}"></div></div>
+      <div class="acc-pct">${(acc*100).toFixed(1)}%</div>
+    `;
+    ab.appendChild(row);
+  }
+
+  // SE bars — approximate based on accuracy (higher acc → higher SE)
+  const sb = document.getElementById('seBars');
+  sb.innerHTML = '';
+  for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+    if (!curTraj.accuracy[mn] && mn !== 'reactive') continue;
+    const acc = curTraj.accuracy[mn] ?? 0;
+    // SE ≈ acc * log2(1 + 10 * 0.9) — approximation for display
+    const se = (acc * 3.5).toFixed(3);
+    const maxSE = 3.5;
+    const row = document.createElement('div');
+    row.className = 'se-row';
+    row.innerHTML = `
+      <div class="se-label">${mc.label}</div>
+      <div class="se-bw"><div class="se-bf" style="width:${acc*100}%;background:${mc.color}"></div></div>
+      <div class="se-val">${se}</div>
+    `;
+    sb.appendChild(row);
+  }
+}
+
+// ============================================================
+// PLAYBACK
+// ============================================================
+function advance() {
+  if (!curTraj) return;
+  if (step >= curTraj.positions.length - 1) { stopPlay(); return; }
+  step++;
+  const trueB = curTraj.true_beams[step];
+  for (const mn of Object.keys(MODEL_CFG)) {
+    if (!curTraj.predictions[mn]) continue;
+    runTot[mn] = (runTot[mn] || 0) + 1;
+    if (curTraj.predictions[mn][step] === trueB) runCorr[mn] = (runCorr[mn] || 0) + 1;
+  }
+  render(); updateSidebar();
+}
+function togglePlay() {
+  if (playing) stopPlay(); else startPlay();
+}
+function startPlay() {
+  if (!curTraj || playing) return;
+  playing = true;
+  document.getElementById('playBtn').textContent = '⏸ Pause';
+  const delay = parseInt(document.getElementById('speedSel').value);
+  playTimer = setInterval(advance, delay);
+}
+function stopPlay() {
+  playing = false;
+  document.getElementById('playBtn').textContent = '▶ Play';
+  clearInterval(playTimer);
+}
+function stepOnce()  { stopPlay(); advance(); }
+function resetStep() {
+  stopPlay(); step = 0;
+  runCorr = {}; runTot = {};
+  render(); updateSidebar();
+}
+function toggleCompare() {
+  compareAll = !compareAll;
+  const btn = document.getElementById('cmpBtn');
+  btn.classList.toggle('on', compareAll);
+  btn.textContent = compareAll ? '◈ Single Model' : '◈ Compare All';
+  render(); updateSidebar();
+}
+
+// ============================================================
+// MODEL TABS
+// ============================================================
+function buildModelTabs() {
+  const ct = document.getElementById('modelTabs');
+  ct.innerHTML = '';
+  for (const [mn, mc] of Object.entries(MODEL_CFG)) {
+    const btn = document.createElement('button');
+    btn.className = 'mtab' + (mn === activeModel ? ' active' : '');
+    btn.style.setProperty('--c', mc.color);
+    btn.textContent = mc.label;
+    btn.onclick = () => {
+      activeModel = mn;
+      document.querySelectorAll('.mtab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render(); updateSidebar();
+    };
+    ct.appendChild(btn);
+  }
+}
+
+// ============================================================
+// TRAJECTORY CARDS
+// ============================================================
+function buildTrajCards(trajs) {
+  const ct = document.getElementById('trajCards');
+  ct.innerHTML = '';
+  trajs.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'traj-card' + (t.id === curTrajId ? ' active' : '');
+    card.innerHTML = `
+      <div class="tc-title">Traj #${t.id}</div>
+      <div class="tc-sub">${t.category} · ${t.num_beam_switches} switches</div>
+    `;
+    card.onclick = () => loadTrajectory(t.id);
+    ct.appendChild(card);
+  });
+}
+
+// ============================================================
+// API CALLS
+// ============================================================
+async function fetchTrajectories() {
+  const res = await fetch('/api/trajectories');
+  if (!res.ok) throw new Error('Failed to load trajectories');
+  return res.json();
+}
+
+async function fetchTrajectoryData(id) {
+  const res = await fetch(`/api/trajectory/${id}`);
+  if (!res.ok) throw new Error(`Failed to load trajectory ${id}`);
+  return res.json();
+}
+
+async function loadTrajectory(id) {
+  stopPlay();
+  document.getElementById('loadOverlay').classList.remove('hidden');
+  document.getElementById('loadMsg').textContent = `Loading trajectory ${id}…`;
+  try {
+    curTraj   = await fetchTrajectoryData(id);
+    curTrajId = id;
+    step      = 0;
+    runCorr   = {}; runTot = {};
+    document.querySelectorAll('.traj-card').forEach((c, i) => {
+      c.classList.toggle('active', allTrajs[i]?.id === id);
+    });
+  } catch(e) {
+    alert('Error loading trajectory: ' + e.message);
+  }
+  document.getElementById('loadOverlay').classList.add('hidden');
+  resize(); render(); updateSidebar();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  resize();
+  document.getElementById('loadMsg').textContent = 'Fetching trajectories from backend…';
+  try {
+    allTrajs = await fetchTrajectories();
+    buildTrajCards(allTrajs);
+    buildModelTabs();
+    if (allTrajs.length > 0) await loadTrajectory(allTrajs[0].id);
+  } catch(e) {
+    document.getElementById('loadMsg').textContent =
+      'Cannot connect to backend. Make sure real_model_demo.py is running on :5000';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

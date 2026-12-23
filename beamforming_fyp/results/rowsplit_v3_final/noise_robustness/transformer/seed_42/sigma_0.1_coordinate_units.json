@@ -1,0 +1,14 @@
+{
+  "model": "transformer",
+  "seed": 42,
+  "noise_std_coordinate_units": 0.1,
+  "noise_schema": 2,
+  "noise_model": "independent zero-mean Gaussian per timestep and input feature; added to normalized x,y and causal position differences, scaled from raw feature standard deviation; labels unchanged",
+  "test_fingerprint": "15837a652c6bfc6c485d018eddbe188b33626701c99c165bc99a461c54162b54",
+  "top1": 0.39359004646035123,
+  "top3": 0.7270493739664541,
+  "misalignment": 0.6064099535396488,
+  "se": 1.6637134552001953,
+  "mean_circular_beam_index_error": 1.317363571934798,
+  "median_circular_beam_index_error": 1.0
+}

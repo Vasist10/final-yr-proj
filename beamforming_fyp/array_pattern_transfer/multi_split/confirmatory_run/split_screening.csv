@@ -1,0 +1,4 @@
+tile_seed,eligible_stride10_targets,threshold,eligible,stride1_targets,stride5_targets,heldout_tiles
+2033,230,150,True,9593,1177,19
+2034,162,150,True,8977,994,19
+2035,176,150,True,8112,939,19

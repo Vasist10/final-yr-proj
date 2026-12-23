@@ -1,0 +1,5 @@
+model_name,top1_acc,top3_acc,misalignment_rate,avg_se,oracle_se,reactive_se,avg_epoch_time_sec
+transformer,0.792051,0.972308,0.207949,0.7258,0.7031,0.0152,
+lstm,0.814283,0.974055,0.185717,0.705,0.7031,0.0152,
+gru,0.79762,0.971937,0.20238,0.7152,0.7031,0.0152,
+reactive,0.050055,0.170103,0.949945,0.0152,0.7031,0.0152,0.0

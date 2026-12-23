@@ -1,0 +1,31 @@
+{
+  "protocol": "PROTOCOL_v1.md",
+  "amendment": "13 Dec 2026: tracker half-width 1 or 2",
+  "tracker_half_widths": [
+    1,
+    2
+  ],
+  "protocol_locked_before_runs": true,
+  "paper_drafts_edited": false,
+  "split_seeds": [
+    2033,
+    2034,
+    2035
+  ],
+  "model_seeds": [
+    42,
+    123,
+    456
+  ],
+  "noise_sigma_db": [
+    0.0,
+    3.0
+  ],
+  "common_history_points": 10,
+  "startup_full_sweep_beams": 32,
+  "warmup_local_updates": 9,
+  "scored_targets": "all shared cidx_*[:,0] IDs after the common ten-point history, once each",
+  "tracker_validation": "N and half-width chosen per hybrid budget and split/stride using validation accuracy with postwarm-up cost <= hybrid, frozen before test",
+  "paired_differences": "same split/stride/scored IDs/noise draw/model seed; contrasts in paired_differences.csv",
+  "selection_uses_true_label": false
+}

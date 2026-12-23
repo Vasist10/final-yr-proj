@@ -1,0 +1,45 @@
+{
+  "top1": 0.7800771714308213,
+  "top3": 0.9248129773997953,
+  "misalignment": 0.21992282856917866,
+  "se": 2.673347234725952,
+  "mean_circular_beam_index_error": 0.7562012756909993,
+  "median_circular_beam_index_error": 0.0,
+  "validation_metrics": {
+    "top1": 0.7570077797725913,
+    "top3": 0.9670616397366846,
+    "misalignment": 0.24299222022740874,
+    "se": 2.627440929412842,
+    "mean_circular_beam_index_error": 0.5378096947935368,
+    "median_circular_beam_index_error": 0.0
+  },
+  "best_val": 0.821122792634097,
+  "training_seconds": 559.1779485000079,
+  "avg_epoch_seconds": 5.591779485000079,
+  "parameter_count": 376098,
+  "history_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\gru\\seed_42\\training_history.csv",
+  "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\results\\rowsplit_v3_final\\seeds\\main\\gru\\seed_42\\checkpoint.pt",
+  "fingerprint": "4616bf8e918ec5a5b9d5eebfed080c2fa2d4f1ce5b631112c4eddb4711992204",
+  "evaluation_schema": 3,
+  "seed": 42,
+  "model": "gru",
+  "variant": "main",
+  "windows": 12699,
+  "horizons": 5,
+  "beam_predictions": 63495,
+  "horizon_top1": [
+    0.7813213638869202,
+    0.7804551539491299,
+    0.7800614221592251,
+    0.7795101976533585,
+    0.7790377195054728
+  ],
+  "horizon_top3": [
+    0.9252697062760847,
+    0.92487597448618,
+    0.924954720844161,
+    0.9246397354122372,
+    0.9243247499803134
+  ],
+  "ece": 0.09360602318710187
+}

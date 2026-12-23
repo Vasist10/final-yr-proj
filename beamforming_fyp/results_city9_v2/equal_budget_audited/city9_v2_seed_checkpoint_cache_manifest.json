@@ -1,0 +1,167 @@
+[
+  {
+    "arch": "gru",
+    "seed": 42,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_42\\gru_best.pt",
+    "checkpoint_sha256": "12cbaba7a1ff324e470842b601b782de0ef065d6fe5cacc6c7c8a5c5e1661450",
+    "parameter_sha256": "32eea6d38ee96ba1966563708461c321828668eff5d24104c1be95e362aa869d",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed42_ckpt12cbaba7a1ff324e470842b601b782de0ef065d6fe5cacc6c7c8a5c5e1661450_test_logits.npy",
+    "test_cache_sha256": "fc89b9497ac4aae26cf95e765e903f196b1bde6c82c5a8ebc23325d2d8ae222f",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed42_ckpt12cbaba7a1ff324e470842b601b782de0ef065d6fe5cacc6c7c8a5c5e1661450_val_logits.npy",
+    "val_cache_sha256": "c1604e06d464f2b35477310e5a99b5053e577062d8e3267af600e2abf59f330e"
+  },
+  {
+    "arch": "gru",
+    "seed": 123,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_123\\gru_best.pt",
+    "checkpoint_sha256": "369cd2862efa54d903cb366a9667379a63a388141a3ee59c04d2b3647ea35bf4",
+    "parameter_sha256": "5081364755306c16f42ee7b84ddd8a267ff790d7bc6c4b821eefd1eadea6e6aa",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed123_ckpt369cd2862efa54d903cb366a9667379a63a388141a3ee59c04d2b3647ea35bf4_test_logits.npy",
+    "test_cache_sha256": "3babe8b5565d0e955e275c6b1995e3151fdc4aaeeb7a26bb32b492933abd52a3",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed123_ckpt369cd2862efa54d903cb366a9667379a63a388141a3ee59c04d2b3647ea35bf4_val_logits.npy",
+    "val_cache_sha256": "0b7ae04e56584ef081380ef46f7f2aaa43fef790be4588935499ec622b103ca5"
+  },
+  {
+    "arch": "gru",
+    "seed": 456,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_456\\gru_best.pt",
+    "checkpoint_sha256": "abddb84d8196917210692a8912087f9967bd097f4d39d8951e7ee13199879938",
+    "parameter_sha256": "fdacb30e8f744857f1298122fad4539baa656d0036462623affb79f6724a0c0c",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed456_ckptabddb84d8196917210692a8912087f9967bd097f4d39d8951e7ee13199879938_test_logits.npy",
+    "test_cache_sha256": "71c86f4557c1dd4c7cdda6e9f467688a3c37d3f202519b4eafe4f21471520807",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed456_ckptabddb84d8196917210692a8912087f9967bd097f4d39d8951e7ee13199879938_val_logits.npy",
+    "val_cache_sha256": "6efe149b6f16ca98dc147ad14d887b21aa2706747ec185c9ca0b58cf5c97029f"
+  },
+  {
+    "arch": "gru",
+    "seed": 789,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_789\\gru_best.pt",
+    "checkpoint_sha256": "fd31aa7ab66de06077709703b2678f4df83a99b80a66ff0d882517541a94807c",
+    "parameter_sha256": "fa256a7a7e6f95b2a9a02a8dcfa89d166ac16a883df2050846117721f7ccf98b",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed789_ckptfd31aa7ab66de06077709703b2678f4df83a99b80a66ff0d882517541a94807c_test_logits.npy",
+    "test_cache_sha256": "b41ef5d38cd4dc1181bbdd69d1a3ef38dc4ec529f00331166a2ac7826def5b4b",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed789_ckptfd31aa7ab66de06077709703b2678f4df83a99b80a66ff0d882517541a94807c_val_logits.npy",
+    "val_cache_sha256": "a2e5944143b0cee48441633aac021a8625e9ee5205fa468787f7a890c0096236"
+  },
+  {
+    "arch": "gru",
+    "seed": 2026,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\gru\\seed_2026\\gru_best.pt",
+    "checkpoint_sha256": "c3f15c0de95a9df3cabfa48cfc58e59326fbc44ba2ffaf7630cfd87bd48810a5",
+    "parameter_sha256": "26138a6c81cf434e9bca687f3e89c15cbd99d39e10713ef89ed2f405773fe621",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed2026_ckptc3f15c0de95a9df3cabfa48cfc58e59326fbc44ba2ffaf7630cfd87bd48810a5_test_logits.npy",
+    "test_cache_sha256": "5b8b9e1f54dfecbde1217ba7fc7958e2b0c6459ee412e4707bae43abd431d976",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\gru_seed2026_ckptc3f15c0de95a9df3cabfa48cfc58e59326fbc44ba2ffaf7630cfd87bd48810a5_val_logits.npy",
+    "val_cache_sha256": "e183cc796c9849167dac38019ce1d86984dd8df429ee53ba50ae1c7912d7de9e"
+  },
+  {
+    "arch": "lstm",
+    "seed": 42,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_42\\lstm_best.pt",
+    "checkpoint_sha256": "b572cf6e3ca1dac9cd5cd6d47e363cfdfa54abc149581f52510cd07cd9a8650a",
+    "parameter_sha256": "de8cb80ed728c01b698227fd65ab72938eaa21965a5e338e281d6e1cc7977374",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed42_ckptb572cf6e3ca1dac9cd5cd6d47e363cfdfa54abc149581f52510cd07cd9a8650a_test_logits.npy",
+    "test_cache_sha256": "2e830155009b7323dd83c48568ad5ab5c37fcb91bf52030d9eb6319a8afa0084",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed42_ckptb572cf6e3ca1dac9cd5cd6d47e363cfdfa54abc149581f52510cd07cd9a8650a_val_logits.npy",
+    "val_cache_sha256": "ee6e2eb7c3c6245a58a8d9adbf882934c84be22aa4e6a7ece2774d55bc635cd3"
+  },
+  {
+    "arch": "lstm",
+    "seed": 123,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_123\\lstm_best.pt",
+    "checkpoint_sha256": "3e5dad434c4b94d999743823f1ef8cd193cdee9d510a700834eb1d989d8ba7c7",
+    "parameter_sha256": "b0358aa61a58c2351ba218d6a0e688611d0af92c31068beaea4b035e1c0c07cf",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed123_ckpt3e5dad434c4b94d999743823f1ef8cd193cdee9d510a700834eb1d989d8ba7c7_test_logits.npy",
+    "test_cache_sha256": "07e4d82fe1bcba19211043ea3c6abba05474725f00a38a46ddb0e59c8e646269",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed123_ckpt3e5dad434c4b94d999743823f1ef8cd193cdee9d510a700834eb1d989d8ba7c7_val_logits.npy",
+    "val_cache_sha256": "5eedb6ed02b549b875fe21579befde665bff2edc1f8b90476bb81774c6c2ecad"
+  },
+  {
+    "arch": "lstm",
+    "seed": 456,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_456\\lstm_best.pt",
+    "checkpoint_sha256": "71d63c4675d42f27ca1654523d94323506c392a8e495edf39053c18f837a7284",
+    "parameter_sha256": "232101d5b6fe91e6ce2ac77a1178920aad99f0869ec9a8162ad84bcebd95baf1",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed456_ckpt71d63c4675d42f27ca1654523d94323506c392a8e495edf39053c18f837a7284_test_logits.npy",
+    "test_cache_sha256": "9b412c0a854f805399a667eaa8739701c6f2864e2e65f9ed05c2e17c73bc8e2a",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed456_ckpt71d63c4675d42f27ca1654523d94323506c392a8e495edf39053c18f837a7284_val_logits.npy",
+    "val_cache_sha256": "d9f39ca75a714b794ee983e2d896245b99cbb2701111671c29c15b7967d5464c"
+  },
+  {
+    "arch": "lstm",
+    "seed": 789,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_789\\lstm_best.pt",
+    "checkpoint_sha256": "e692e99f8bf7d3a593b004126069c79b0d498d47a0f19632280efee0b4301c66",
+    "parameter_sha256": "7f78748a94198f9a00c80fc7f143bf8d2930db7e1ffac31f3665b6ffa1809450",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed789_ckpte692e99f8bf7d3a593b004126069c79b0d498d47a0f19632280efee0b4301c66_test_logits.npy",
+    "test_cache_sha256": "fef105563db52e2ab7b7cb86f2e8834b2db0f64b451e15143a0d244a3ba6d669",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed789_ckpte692e99f8bf7d3a593b004126069c79b0d498d47a0f19632280efee0b4301c66_val_logits.npy",
+    "val_cache_sha256": "9b68b251a96b844af23ee7cdd4c0d1eb3cf1ee6602fa87cb2ec21e816bc7a376"
+  },
+  {
+    "arch": "lstm",
+    "seed": 2026,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\lstm\\seed_2026\\lstm_best.pt",
+    "checkpoint_sha256": "28a6ad7c684cb28b9a59c0854b0ebaf3f7d6643ed9bec270ea191165864bfba5",
+    "parameter_sha256": "3ecdea7e21f3e7c876ee8551d8c57c0d4612ad697d86b3ee6659ee3ed37b8eb6",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed2026_ckpt28a6ad7c684cb28b9a59c0854b0ebaf3f7d6643ed9bec270ea191165864bfba5_test_logits.npy",
+    "test_cache_sha256": "6d8ddf107e33e3528912ec7a5f3c42b818cb75cb52ecd732538677f9b386581c",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\lstm_seed2026_ckpt28a6ad7c684cb28b9a59c0854b0ebaf3f7d6643ed9bec270ea191165864bfba5_val_logits.npy",
+    "val_cache_sha256": "21179b9a73a7c04f47dcb2c6891a2ee88c06378ca23c6e152329b212482402f9"
+  },
+  {
+    "arch": "transformer",
+    "seed": 42,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_42\\transformer_best.pt",
+    "checkpoint_sha256": "52826e619ed3d1940e58e4657ed3ad6c0162393403066f9d581dbcebc40c67fd",
+    "parameter_sha256": "09d866d82b61c1257dd45c5707110b6f15b0d45683894fcb264658ad172a0755",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed42_ckpt52826e619ed3d1940e58e4657ed3ad6c0162393403066f9d581dbcebc40c67fd_test_logits.npy",
+    "test_cache_sha256": "7e0da753802b8bf5905dbca7af834d9b6f40be9501b46989a59ff3802c939f42",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed42_ckpt52826e619ed3d1940e58e4657ed3ad6c0162393403066f9d581dbcebc40c67fd_val_logits.npy",
+    "val_cache_sha256": "af5b79de19d3502d350e5a8cf46f2ce4734f00e2a067ae2185db7fa941126ae5"
+  },
+  {
+    "arch": "transformer",
+    "seed": 123,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_123\\transformer_best.pt",
+    "checkpoint_sha256": "7b7119d0c408294b373449b987c6646232e29dd49ff7433b71eb6edaf7923a50",
+    "parameter_sha256": "744654a26a6c2f9a3de9b9a92ce59c18c582abd5d0d7c10d04c3f59f63c328fd",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed123_ckpt7b7119d0c408294b373449b987c6646232e29dd49ff7433b71eb6edaf7923a50_test_logits.npy",
+    "test_cache_sha256": "9c55272431ce974fc8559eac25bea2f5cdc65eeab7ec9ad74001a8859860229c",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed123_ckpt7b7119d0c408294b373449b987c6646232e29dd49ff7433b71eb6edaf7923a50_val_logits.npy",
+    "val_cache_sha256": "a35c4828812ad218c5cf3432c8334fcfaea00327f3ed895fdfcde5084cdd2f2a"
+  },
+  {
+    "arch": "transformer",
+    "seed": 456,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_456\\transformer_best.pt",
+    "checkpoint_sha256": "f07b61981e208b6c79aeb11a7056665b20f91808fd53d2ff9e256ee6211f2596",
+    "parameter_sha256": "d8394e2e3795f4dac2bcf139bc65394c5c70c121cd1b17ea2bcb734b31be6be8",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed456_ckptf07b61981e208b6c79aeb11a7056665b20f91808fd53d2ff9e256ee6211f2596_test_logits.npy",
+    "test_cache_sha256": "f2771e9a9e908c97508a276949cebdf4b1c8870073cec0bc0ef4fa14d42369b7",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed456_ckptf07b61981e208b6c79aeb11a7056665b20f91808fd53d2ff9e256ee6211f2596_val_logits.npy",
+    "val_cache_sha256": "26cbe382c45b3e66722827128b0d7847e5388e3bd9dee697e85e257361affa67"
+  },
+  {
+    "arch": "transformer",
+    "seed": 789,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_789\\transformer_best.pt",
+    "checkpoint_sha256": "45e9201544786b02213ba97510f9b849fe5878f3fbef95e45e1496a5598aaf81",
+    "parameter_sha256": "b116dc93a63e99904995926a040c96520a2d85222189406c8ec33648566f3899",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed789_ckpt45e9201544786b02213ba97510f9b849fe5878f3fbef95e45e1496a5598aaf81_test_logits.npy",
+    "test_cache_sha256": "52d77bf225b5a0315e134434986f67c42b43dc5cee0badf98992837b2a64f67b",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed789_ckpt45e9201544786b02213ba97510f9b849fe5878f3fbef95e45e1496a5598aaf81_val_logits.npy",
+    "val_cache_sha256": "cc28c3f4389868943e675c62d9872df0e47222daef486fcdbd29e5b77d6d3be6"
+  },
+  {
+    "arch": "transformer",
+    "seed": 2026,
+    "checkpoint_path": "D:\\vid-to-audio\\beamforming_fyp\\checkpoints_city9_v2\\transformer\\seed_2026\\transformer_best.pt",
+    "checkpoint_sha256": "2d7c2e28a43bad2ae896e48d5d1cdf02c8a1d2f61672a3c695974c082b437a7f",
+    "parameter_sha256": "54e9fcd080d83c64b20a4c9c233a21fa34cc7d507e4bcc19c1b4cd06296437a3",
+    "test_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed2026_ckpt2d7c2e28a43bad2ae896e48d5d1cdf02c8a1d2f61672a3c695974c082b437a7f_test_logits.npy",
+    "test_cache_sha256": "f0f7df36e6763c136929c2296feaa544883cdb36c449f4883a63f73fb32745fe",
+    "val_cache_path": "D:\\vid-to-audio\\beamforming_fyp\\results_city9_v2\\equal_budget_audited\\transformer_seed2026_ckpt2d7c2e28a43bad2ae896e48d5d1cdf02c8a1d2f61672a3c695974c082b437a7f_val_logits.npy",
+    "val_cache_sha256": "53917a76048f918fb5833853c9b07a72ed62cd000618a027c30a9100df0f7759"
+  }
+]

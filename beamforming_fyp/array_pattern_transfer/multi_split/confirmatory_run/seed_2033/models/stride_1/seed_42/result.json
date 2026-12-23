@@ -1,0 +1,60 @@
+{
+  "stride": 1,
+  "seed": 42,
+  "best_val_loss": 0.949668221435661,
+  "epochs": 100,
+  "train_seconds": 315.6978747844696,
+  "device": "cuda",
+  "n_test_targets": 9593,
+  "feature_pipeline": "causal_difference_zeroed_at_partition_boundaries_v2",
+  "metrics": [
+    {
+      "k": 1,
+      "inclusion": 0.5076618367559679,
+      "se_retention": 0.6043815016746521,
+      "probes_per_sample": 1.0
+    },
+    {
+      "k": 2,
+      "inclusion": 0.6689252580006254,
+      "se_retention": 0.7395288944244385,
+      "probes_per_sample": 2.0
+    },
+    {
+      "k": 3,
+      "inclusion": 0.7315751068487438,
+      "se_retention": 0.797611653804779,
+      "probes_per_sample": 3.0
+    },
+    {
+      "k": 4,
+      "inclusion": 0.7564891066402585,
+      "se_retention": 0.8182941675186157,
+      "probes_per_sample": 4.0
+    },
+    {
+      "k": 5,
+      "inclusion": 0.783592202647764,
+      "se_retention": 0.8398533463478088,
+      "probes_per_sample": 5.0
+    },
+    {
+      "k": 6,
+      "inclusion": 0.8580214739914521,
+      "se_retention": 0.8990058898925781,
+      "probes_per_sample": 6.0
+    },
+    {
+      "k": 7,
+      "inclusion": 0.9113937245908474,
+      "se_retention": 0.9420138597488403,
+      "probes_per_sample": 7.0
+    },
+    {
+      "k": 8,
+      "inclusion": 0.9621599082664443,
+      "se_retention": 0.9766772985458374,
+      "probes_per_sample": 8.0
+    }
+  ]
+}

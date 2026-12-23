@@ -1,0 +1,7 @@
+torch>=2.0.0
+deepmimo
+numpy
+pandas
+matplotlib
+pyyaml
+tqdm

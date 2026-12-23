@@ -1,0 +1,39 @@
+{
+  "paper_drafts_edited": false,
+  "retraining_for_hybrid_or_noise_tests": false,
+  "model_seeds": {
+    "2026": [
+      42,
+      123,
+      456,
+      789,
+      2026
+    ],
+    "2029": [
+      42,
+      123,
+      456
+    ],
+    "2030": [
+      42,
+      123,
+      456
+    ]
+  },
+  "checkpoint_inference": "Validation logits were generated from each split/stride/model-seed checkpoint after verifying checkpoint seed and stride metadata.",
+  "test_logits": "Each test model seed loads its own saved logits_t1.npy; SHA-256 per file is in prediction_hashes.csv and hashes are checked distinct within split/stride.",
+  "tracker_selection": "On validation only, choose max accuracy among half-width 1/2 and periods never/5/10/20/50 with probes per scored target (including startup and unscored maintenance) no greater than the candidate hybrid validation budget; freeze settings before test.",
+  "selection_audit": "Candidate beam decisions use measured powers only; true labels enter only after selection for hit/SE metrics. Segment initialization uses argmax measured power from a 32-beam startup sweep.",
+  "methods": {
+    "gru_top8": "seed-specific saved GRU top-8",
+    "every_fourth": "fixed beams [0,4,8,12,16,20,24,28]",
+    "train_frequency_top8": "eight most common beams among unique training target points",
+    "nearest_neighbor_top8": "top-8 beam classes from 8 nearest training target coordinates; vote ties break by nearest distance then beam index"
+  },
+  "noise": "i.i.d. Gaussian dB perturbation on powers, paired by split/stride/noise-seed across methods; simplified measurement model.",
+  "limitations": [
+    "Three spatial splits; preliminary.",
+    "The tracker setting is validation-tuned and frozen.",
+    "Measurement perturbation does not model pilots or receiver-chain noise."
+  ]
+}

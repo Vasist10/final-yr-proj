@@ -1,0 +1,6 @@
+classifier_top1_accuracy,classifier_top3_accuracy,evaluation_samples,strategy,top1_accuracy,spectral_eff,avg_beams_searched,search_reduction
+72.799,91.076,63495,reactive_full,100.0,2.9236,32.0,0.0
+72.799,91.076,63495,restricted_k1,72.858,2.5707,1.0,96.88
+72.799,91.076,63495,ml_top1,72.799,2.5691,1.0,96.88
+72.799,91.076,63495,topk_restricted_k3,91.076,2.8192,3.0,90.62
+72.799,91.076,63495,hybrid_gated_k3,85.715,2.7656,3.03,90.53

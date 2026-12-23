@@ -1,0 +1,5 @@
+model_name,top1_acc,top3_acc,misalignment_rate,avg_spectral_efficiency,avg_epoch_time_sec,best_val_loss,checkpoint
+transformer,0.7279943227767944,0.91082763671875,0.2720056772232055,2.5691046714782715,4.727352199000597,0.8531415968230276,D:\vid-to-audio\beamforming_fyp\checkpoints_rowsplit_v1\transformer_best.pt
+lstm,0.7794157266616821,0.9255059361457824,0.2205842733383178,2.669424533843994,1.8034834949998912,0.7961364180752726,D:\vid-to-audio\beamforming_fyp\checkpoints_rowsplit_v1\lstm_best.pt
+gru,0.7811638712882996,0.9360737204551696,0.2188361287117004,2.6757495403289795,1.8573964119996529,0.8242936233679453,D:\vid-to-audio\beamforming_fyp\checkpoints_rowsplit_v1\gru_best.pt
+reactive,0.01115,0.024569,0.98885,0.068026,0.0,,
